@@ -1,0 +1,8 @@
+{
+  "channel": "openai_images_api",
+  "base_url": "https://relay.example/v1",
+  "api_key_env": "DST_IMAGE_API_KEY",
+  "model": "gpt-image-2.5-sunburst",
+  "request_format": "multipart",
+  "quality": "high"
+}

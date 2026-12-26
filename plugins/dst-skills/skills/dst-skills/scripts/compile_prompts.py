@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile v9.0 page strategy into channel-neutral executable image prompts."""
+"""Compile page strategy into complete model-native image prompts."""
 
 import argparse
 import json
@@ -41,8 +41,8 @@ def compile_page_prompt(project, page):
         copy_lines = []
         for role, block in copy_blocks:
             fact_note = ""
-            if block.get("fact_ids"):
-                fact_note = f"，事实依据 {', '.join(block['fact_ids'])}"
+            if isinstance(block.get("fact_ids"), list) and block["fact_ids"]:
+                fact_note = f"，事实依据 {', '.join(map(str, block['fact_ids']))}"
             copy_lines.append(
                 f"{role}：“{block.get('text', '')}”（{block.get('kind', '')}{fact_note}）"
             )
@@ -50,8 +50,59 @@ def compile_page_prompt(project, page):
     else:
         copy_instruction = "本页按平台落点要求保持无附加文案。"
 
+    direction = ""
+    rendering = "逐字准确原生绘制，不省略支撑信息。"
+    type_direction = (
+        f"字体气质：{visual.get('typography', '')}。文案必须与商品、光影和图形"
+        "建立可见关系，不做顶部悬浮大字。"
+    )
+    editorial = project.get("skill_version") == "8.5.0"
+    if editorial or project.get("skill_version") == "8.4.0":
+        from project_contract import DIRECTION_LABELS, SHOT_DIRECTIONS
+
+        shot = SHOT_DIRECTIONS.get(str(blueprint.get("shot")), "")
+        direction = f"取景要求：{shot}。"
+        for field, label in DIRECTION_LABELS.items():
+            if blueprint.get(field):
+                direction += f"{label}：{blueprint[field]}。"
+        if blueprint.get("visual_points"):
+            direction += f"用画面表达，不印成文字：{_joined(blueprint['visual_points'])}。"
+        if copy_blocks:
+            copy_instruction = "只绘制下列引号内的文案，指令与证据编号不上图。" + copy_instruction
+            rendering = "。逐字准确原生绘制，不补写文案。"
+        else:
+            rendering = "保留商品原有标识，不添加标题、标签、引线或注释。"
+            type_direction = ""
+
+    if editorial:
+        from project_contract import ANNOTATION_SIDES
+
+        if blueprint.get("shot") == "close":
+            direction += "只放大参考图可辨的轮廓与表面关系，不补造针脚、纹理、接口或内部结构。"
+        if blueprint.get("visual_points"):
+            direction += "用可见关系代替说明文字，保留主体周围的留白。"
+            if "subheadline" not in page.get("copy", {}):
+                direction += "不补写副标题。"
+        marks = blueprint.get("annotations")
+        if isinstance(marks, list) and marks:
+            direction += "标注对应关系（方位指文字所在位置，目标描述不上图，短线避开手指与细节）："
+            for mark in marks:
+                if isinstance(mark, dict):
+                    side = ANNOTATION_SIDES.get(str(mark.get("side")), "")
+                    direction += f"「{mark.get('text')}」放在{side}，指向{mark.get('target')}。"
+        elif copy_blocks:
+            direction += "文字遵循指定区域，不额外绘制引线或标签。"
+
     identity_lock = _joined(product.get("identity_lock", []))
     references = "、".join(page.get("references", []))
+    if editorial or project.get("generation_config", {}).get("channel") == "openai_images_api":
+        assets = {asset.get("id"): asset for asset in project.get("source_assets", [])}
+        references = "；".join(
+            f"图 {index}（{asset_id}）：角色={assets.get(asset_id, {}).get('role', '')}，"
+            f"可证明={_joined(assets.get(asset_id, {}).get('proves', []))}，"
+            f"限制={_joined(assets.get(asset_id, {}).get('limitations', []))}"
+            for index, asset_id in enumerate(page.get("references", []), 1)
+        )
     graphic_devices = _joined(blueprint.get("graphic_devices", []))
     content_modules = _joined(blueprint.get("content_modules", []))
     palette = _joined(visual.get("palette", []))
@@ -67,14 +118,12 @@ def compile_page_prompt(project, page):
         f"“{page.get('buyer_question')}”。本页唯一价值是：{page.get('unique_evidence')}。"
         f"【商品身份】参考素材：{references}。商品身份摘要："
         f"{product.get('identity_summary', '')}。必须锁定：{identity_lock}。"
-        f"【构图蓝图】商品尺度：{blueprint.get('product_scale', '')}；"
+        f"【构图蓝图】{direction}商品尺度：{blueprint.get('product_scale', '')}；"
         f"商品数量与重复视图：{blueprint.get('product_multiplicity', '')}；"
         f"主焦点：{blueprint.get('focal_zone', '')}；文案区：{blueprint.get('copy_zone', '')}；"
         f"信息层级：{blueprint.get('hierarchy', '')}；内容模块：{content_modules}；"
         f"构图原因：{blueprint.get('composition_rationale', '')}。"
-        f"【文案系统】{copy_instruction}逐字准确原生绘制，不省略支撑信息。"
-        f"字体气质：{visual.get('typography', '')}。文案必须与商品、光影和图形"
-        "建立可见关系，不做顶部悬浮大字。"
+        f"【文案系统】{copy_instruction}{rendering}{type_direction}"
         f"【视觉执行】核心概念：{visual.get('creative_concept', '')}；"
         f"风格：{visual.get('style', '')}；色彩：{palette}；光线：{blueprint.get('lighting', '')}；"
         f"空间层次：{blueprint.get('depth', '')}；图形语言：{graphic_devices}；"

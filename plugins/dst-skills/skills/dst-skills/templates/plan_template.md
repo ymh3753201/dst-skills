@@ -50,7 +50,7 @@
 - 原则：缺参数不等于缺文案；未证实性能不能被商业表达暗示。
 - 事实文案规则：参数、材质、功能、认证、服务和适配必须绑定事实 ID。
 - 安全商业文案支柱：可见设计语言 / 审美利益 / 场景叙事 / 类目教育 / 买家引导。
-- 不同落点的信息密度：搜索首图低、图库中、详情中高。
+- 不同落点的信息密度按买家问题选择。写出哪些位置用动作、尺度、结构或对照讲清楚，哪些必须完整展示文字与证据。
 - 禁止推断：
 
 ## 5. 平台依据与验证层级
@@ -99,7 +99,7 @@
 
 | 页 | placement_id / surface | primary decision | unique evidence | 构图类型 | 页面任务 | 文案系统 | 版式蓝图 | claim_fact_ids | 参考素材/事实 | 像素与依据 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 01 |  |  | 本页唯一提供的证据 | hero / scene / detail / angles / diagram / process / comparison / package / trust / closing |  | 标题＋副标题＋至少两条辅助信息；逐条标注 fact 或 safe | 商品比例、商品数量/重复视图、视觉焦点、文案区、信息层级、视觉装置、光线、景深、信息密度、内容模块 |  |  |  |
+| 01 |  |  | 本页唯一提供的证据 | hero / scene / detail / angles / diagram / process / comparison / package / trust / closing |  | 普通页主副标题与至少两条辅助信息，少字例外写明两处视觉证据，逐条标注 fact 或 safe | 商品比例、商品数量/重复视图、视觉焦点、文案区、信息层级、视觉装置、光线、景深、信息密度、内容模块 |  |  |  |
 
 每页必须有不可被其他页替代的证据。确认态完整套图中，同一 `primary decision` 最多两页。不得用重复场景、重复续航或重复细节页填数量。
 
@@ -116,6 +116,18 @@
 - 执行清单 SHA-256：
 - 执行锁定：确认后的数量、页面任务、事实、核心文案、商品身份和 placement 是生图依据；实质变化需更新方案并重新确认。
 
+### 分镜预演（展示给用户，不提前生图）
+
+| 页码 | 取景 shot 与机位 viewpoint | 遮住标题先看到什么 must_show | 删掉会损失什么 | 详情承接 transition |
+|---|---|---|---|---|
+| 逐页填写 |  |  |  |  |
+
+- 同机位对照、SKU 或流程，逐项列明变量和依据。
+- 精简辅助字时，注明取景与至少两项 visual_points。场景图可以省略副标题，保留必要说明。
+- 对照 annotations 逐条写标注原文、位置与目标。量线写明测量对象、两端和包含范围。没有本款依据时不要给出确定量法。
+- 删除任何一句后买家会少知道什么？合并同义句。检查方案预览中的空值、标注数量和全套阅读节奏。
+- 确认前检查手机缩略识别、详情连读，以及最容易混淆的两页。
+
 ## 10. 确认前专业度预审
 
 1. 素材诊断是否指出具体问题和改造机会。
@@ -130,8 +142,8 @@
 10. 完整 `plan.md` 和提示词是否已写入项目，并运行：
 
 ```bash
-python3 scripts/validate_project.py path/to/project.json --schema-only
 python3 scripts/compile_prompts.py path/to/project.json --write
+python3 scripts/validate_project.py path/to/project.json --schema-only --project-dir path/to/project
 ```
 
 再次校验通过后，记录真实方案与执行清单哈希。只有 `planned` 项目出现 `PROJECT VALIDATION OK`，并通过上述专业预审，才可请用户一次确认并生图；不能事后补写确认。
