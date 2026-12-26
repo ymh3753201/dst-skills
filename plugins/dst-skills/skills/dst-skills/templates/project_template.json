@@ -1,22 +1,22 @@
 {
-  "schema_version": "9.0",
-  "skill_version": "9.0.0",
-  "generation_channel": "codex_image_with_arkcli_fallback",
+  "schema_version": "8.2",
+  "skill_version": "8.5.0",
   "status": "planned",
   "product": {
-    "name": "通用测试商品",
-    "category": "家居",
-    "identity_summary": "锁定参考图中的颜色、结构、比例和关键细节",
+    "name": "单柄杯（虚构教学样例）",
+    "category": "家居 / 饮具",
+    "identity_summary": "墨绿直筒杯，白色内壁，右侧单个方弧把，下沿窄白圈",
     "identity_lock": [
-      "主体轮廓",
-      "结构分区",
-      "颜色与比例"
+      "杯口与白内壁相接",
+      "方弧把上下两点接杯身",
+      "墨绿外壁、窄白底圈，无盖无印字"
     ],
     "source_diagnosis": [
-      "原图背景干扰主体识别"
+      "深色背景压暗把手外缘，只可见正面与杯内"
     ],
     "design_opportunities": [
-      "重建干净首图并扩展真实使用场景"
+      "侧光分离柄内留白",
+      "保留同一可见面，近看杯口与底圈"
     ]
   },
   "target": {
@@ -28,11 +28,11 @@
     "placements": [
       {
         "id": "square-main",
-        "name": "方形搜索首图与图库",
+        "name": "方形搜索首图",
         "surface": "search_main",
         "selected_size": "1200x1200",
         "aspect_ratio": "1:1",
-        "quantity": 3,
+        "quantity": 1,
         "basis": "设计建议；上线前按当前后台复核",
         "research_ids": [
           "platform-01"
@@ -40,12 +40,12 @@
       },
       {
         "id": "portrait-main",
-        "name": "3:4 主图",
+        "name": "纵向图库",
         "surface": "gallery",
         "selected_size": "1200x1600",
         "aspect_ratio": "3:4",
-        "quantity": 2,
-        "basis": "平台存在独立 3:4 主图落点；像素为设计建议",
+        "quantity": 4,
+        "basis": "手机阅读设计建议，以上架后台为准",
         "research_ids": [
           "platform-01"
         ]
@@ -73,9 +73,8 @@
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "role": "商品身份主参考",
       "proves": [
-        "颜色",
-        "结构",
-        "比例"
+        "墨绿杯身与白内壁",
+        "右侧方弧把和窄白底圈"
       ],
       "limitations": [
         "只有一个角度"
@@ -85,7 +84,7 @@
   "facts": [
     {
       "id": "fact-01",
-      "text": "可见商品结构与颜色",
+      "text": "墨绿直筒杯、白色内壁、右侧方弧把上下分别连接杯口附近和杯身、窄白底圈",
       "source": "visible",
       "source_ref": "asset-01",
       "evidence_status": "verified",
@@ -94,11 +93,11 @@
     },
     {
       "id": "fact-02",
-      "text": "用户确认的规格和服务信息",
+      "text": "单只销售，含柄总宽 12 cm，高 9 cm",
       "source": "user",
-      "source_ref": "用户资料",
+      "source_ref": "教学用虚构规格单，使用前全部替换",
       "evidence_status": "verified",
-      "claim_scope": "只限该条文本明确表达的商品事实",
+      "claim_scope": "仅限示例的售卖数量、含柄宽度与杯高",
       "approved_for_copy": true
     }
   ],
@@ -106,10 +105,10 @@
     {
       "id": "platform-01",
       "kind": "platform_delivery",
-      "source_type": "official",
-      "url": "https://example.com/platform",
+      "source_type": "user",
+      "url": "",
       "checked_at": "2026-07-15",
-      "finding": "平台存在多个图片落点，具体像素分别记录。"
+      "finding": "虚构店铺的三类图片位置，仅示范设计建议"
     }
   ],
   "decision_map": [
@@ -140,7 +139,8 @@
       "basis": "model_inferred",
       "fact_ids": [],
       "page_ids": [
-        "page-03"
+        "page-03",
+        "page-08"
       ],
       "reason": "基于参考图的 AI 场景渲染，不作为新增事实",
       "dimension": "usage_fit",
@@ -187,7 +187,7 @@
     },
     {
       "id": "decision-trust",
-      "question": "还有哪些风险和服务边界需要说明？",
+      "question": "到手包含哪些？",
       "priority": "medium",
       "status": "covered",
       "basis": "user",
@@ -195,10 +195,9 @@
         "fact-02"
       ],
       "page_ids": [
-        "page-07",
-        "page-08"
+        "page-07"
       ],
-      "reason": "用户确认的服务信息",
+      "reason": "示例资料确认按单只售卖",
       "dimension": "trust",
       "claim_type": "product_fact",
       "blocking_scope": "none",
@@ -206,17 +205,17 @@
     }
   ],
   "visual_direction": {
-    "positioning": "解决目标买家最重要的购买决策",
-    "audience": "目标买家与使用场景",
+    "positioning": "给书桌添一只墨绿杯",
+    "audience": "在小书桌看书、工作的人",
     "purchase_motivations": [
-      "识别商品",
-      "理解价值"
+      "桌面搭配",
+      "想看握持关系"
     ],
     "purchase_barriers": [
-      "规格",
-      "信任"
+      "含柄宽度",
+      "是否成套"
     ],
-    "creative_concept": "一个贯穿整套的视觉主题",
+    "creative_concept": "从一道白边到书桌一角",
     "message_hierarchy": [
       "核心定位",
       "利益点",
@@ -224,13 +223,16 @@
     ],
     "style": "专业、克制、可信",
     "palette": [
-      "#F2EEE7",
-      "#342A24"
+      "#173E37",
+      "#F7F4EB",
+      "#35362F"
     ],
     "typography": "现代中文无衬线",
-    "layout_system": "统一品牌语法，不复制同一版式",
+    "layout_system": "杯口弧线串联特写与书页留白，细线只用于量位和指向",
     "consistency_rules": [
-      "商品身份不漂移"
+      "杯口与白内壁相接",
+      "方弧把上下两点接杯身",
+      "墨绿外壁、窄白底圈，无盖无印字"
     ],
     "commercial_completeness": "complete",
     "copy_strategy": {
@@ -245,8 +247,8 @@
       ],
       "density_by_surface": {
         "search_main": "none_or_low",
-        "gallery": "medium",
-        "detail": "medium_high"
+        "gallery": "按动作、对照与局部证据调整",
+        "detail": "按连续阅读顺序疏密交替"
       },
       "prohibited_inferences": [
         "未证实参数",
@@ -260,9 +262,9 @@
       "id": "page-01",
       "placement_id": "square-main",
       "surface": "search_main",
-      "role": "hero",
+      "role": "clean_hero",
       "composition_type": "hero",
-      "buyer_question": "买家能否第一眼认清商品？",
+      "buyer_question": "杯子整体长什么样？",
       "decision_ids": [
         "decision-identity"
       ],
@@ -275,28 +277,29 @@
       ],
       "copy": {},
       "visual_brief": {
-        "product_scale": "商品占画面 62%-70%",
-        "product_multiplicity": "只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件",
-        "focal_zone": "右中部主视觉焦点",
-        "copy_zone": "左侧约 32% 图文信息区",
-        "hierarchy": "主标题 > 利益副标题 > 两条支撑信息",
+        "product_scale": "整杯占宽 74%",
+        "product_multiplicity": "只呈现一只杯，场景陈设不随货",
+        "focal_zone": "完整杯身与把手间的留白",
+        "copy_zone": "无字，四边留白",
+        "hierarchy": "完整杯身与把手间的留白 → 轮廓投影",
         "graphic_devices": [
-          "与商品轮廓呼应的细线",
-          "少量半透明弧面"
+          "白底落影"
         ],
-        "lighting": "主光塑造商品，辅助光保留结构细节",
-        "depth": "前景引导、中景商品、背景环境逐层退后",
-        "information_density": "medium",
-        "composition_rationale": "让买家先看到商品，再读取利益和支撑信息",
+        "lighting": "无缝白底棚拍，杯把边缘与白底分离",
+        "depth": "对焦完整杯身与把手间的留白，背景低反差",
+        "information_density": "low",
+        "composition_rationale": "缩小后仍能辨认杯形",
         "content_modules": [
-          "hero_product",
-          "benefit_labels"
-        ]
+          "hero_product"
+        ],
+        "shot": "whole",
+        "viewpoint": "正面略俯",
+        "must_show": "完整杯身与把手间的留白"
       },
-      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1200 电商成图，平台为 示例平台，落点为 square-main / search_main，页面角色为 hero。回答买家问题：“买家能否第一眼认清商品？”。本页唯一价值是：第 1 页提供独立且不重复的可见证据。【商品身份】参考素材：asset-01。商品身份摘要：锁定参考图中的颜色、结构、比例和关键细节。必须锁定：主体轮廓、结构分区、颜色与比例。【构图蓝图】商品尺度：商品占画面 62%-70%；商品数量与重复视图：只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件；主焦点：右中部主视觉焦点；文案区：左侧约 32% 图文信息区；信息层级：主标题 > 利益副标题 > 两条支撑信息；内容模块：hero_product、benefit_labels；构图原因：让买家先看到商品，再读取利益和支撑信息。【文案系统】本页按平台落点要求保持无附加文案。逐字准确原生绘制，不省略支撑信息。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：一个贯穿整套的视觉主题；风格：专业、克制、可信；色彩：#F2EEE7、#342A24；光线：主光塑造商品，辅助光保留结构细节；空间层次：前景引导、中景商品、背景环境逐层退后；图形语言：与商品轮廓呼应的细线、少量半透明弧面；信息密度：medium。【负面约束】商品一致性规则：商品身份不漂移。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
+      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1200 电商成图，平台为 示例平台，落点为 square-main / search_main，页面角色为 clean_hero。回答买家问题：“杯子整体长什么样？”。本页唯一价值是：完整杯身与把手间的留白。【商品身份】参考素材：图 1（asset-01）：角色=商品身份主参考，可证明=墨绿杯身与白内壁、右侧方弧把和窄白底圈，限制=只有一个角度。商品身份摘要：墨绿直筒杯，白色内壁，右侧单个方弧把，下沿窄白圈。必须锁定：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。【构图蓝图】取景要求：完整主体，边缘与数量清楚。机位：正面略俯。遮住标题也必须看见：完整杯身与把手间的留白。商品尺度：整杯占宽 74%；商品数量与重复视图：只呈现一只杯，场景陈设不随货；主焦点：完整杯身与把手间的留白；文案区：无字，四边留白；信息层级：完整杯身与把手间的留白 → 轮廓投影；内容模块：hero_product；构图原因：缩小后仍能辨认杯形。【文案系统】本页按平台落点要求保持无附加文案。保留商品原有标识，不添加标题、标签、引线或注释。【视觉执行】核心概念：从一道白边到书桌一角；风格：专业、克制、可信；色彩：#173E37、#F7F4EB、#35362F；光线：无缝白底棚拍，杯把边缘与白底分离；空间层次：对焦完整杯身与把手间的留白，背景低反差；图形语言：白底落影；信息密度：low。【负面约束】商品一致性规则：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
       "output": "",
       "primary_decision_id": "decision-identity",
-      "unique_evidence": "第 1 页提供独立且不重复的可见证据",
+      "unique_evidence": "完整杯身与把手间的留白",
       "has_factual_claims": false,
       "claim_fact_ids": []
     },
@@ -304,9 +307,9 @@
       "id": "page-02",
       "placement_id": "portrait-main",
       "surface": "gallery",
-      "role": "hero",
-      "composition_type": "hero",
-      "buyer_question": "买家能否第一眼认清商品？",
+      "role": "rim_color",
+      "composition_type": "detail",
+      "buyer_question": "杯内和杯外的颜色一样吗？",
       "decision_ids": [
         "decision-identity"
       ],
@@ -319,62 +322,82 @@
       ],
       "copy": {
         "headline": {
-          "text": "先看整体轮廓",
+          "text": "杯口这一圈白",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "subheadline": {
-          "text": "商品结构与比例，一眼建立清晰认知",
+          "text": "从外到内，两种颜色相接",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "supporting_points": [
           {
-            "text": "正面关系完整呈现",
-            "kind": "safe_commercial",
-            "fact_ids": []
+            "text": "墨绿外壁",
+            "kind": "product_fact",
+            "fact_ids": [
+              "fact-01"
+            ]
           },
           {
-            "text": "主视觉只保留一个核心焦点",
-            "kind": "scenario_narrative",
-            "fact_ids": []
+            "text": "白色内壁",
+            "kind": "product_fact",
+            "fact_ids": [
+              "fact-01"
+            ]
           }
         ],
         "microcopy": []
       },
       "visual_brief": {
-        "product_scale": "商品占画面 62%-70%",
-        "product_multiplicity": "只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件",
-        "focal_zone": "右中部主视觉焦点",
-        "copy_zone": "左侧约 32% 图文信息区",
-        "hierarchy": "主标题 > 利益副标题 > 两条支撑信息",
+        "product_scale": "杯口弧线斜贯画面，局部占宽 90%",
+        "product_multiplicity": "只呈现一只杯，场景陈设不随货",
+        "focal_zone": "墨绿杯沿环绕白色内壁",
+        "copy_zone": "标题沿右下留白，两枚短注贴近色界",
+        "hierarchy": "墨绿杯沿环绕白色内壁 → 杯口这一圈白",
         "graphic_devices": [
-          "与商品轮廓呼应的细线",
-          "少量半透明弧面"
+          "细引线分指内外"
         ],
-        "lighting": "主光塑造商品，辅助光保留结构细节",
-        "depth": "前景引导、中景商品、背景环境逐层退后",
+        "lighting": "左侧窗光，暗部保留墨绿层次",
+        "depth": "对焦墨绿杯沿环绕白色内壁，背景低反差",
         "information_density": "medium",
-        "composition_rationale": "让买家先看到商品，再读取利益和支撑信息",
+        "composition_rationale": "通过杯口展示内外色差",
         "content_modules": [
-          "hero_product",
-          "benefit_labels"
+          "macro_proof",
+          "callout"
+        ],
+        "shot": "close",
+        "viewpoint": "从杯口斜俯",
+        "must_show": "墨绿杯沿环绕白色内壁",
+        "annotations": [
+          {
+            "text": "墨绿外壁",
+            "side": "auto",
+            "target": "杯沿外侧墨绿色区域"
+          },
+          {
+            "text": "白色内壁",
+            "side": "auto",
+            "target": "杯口内壁白色区域"
+          }
         ]
       },
-      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 portrait-main / gallery，页面角色为 hero。回答买家问题：“买家能否第一眼认清商品？”。本页唯一价值是：第 2 页提供独立且不重复的可见证据。【商品身份】参考素材：asset-01。商品身份摘要：锁定参考图中的颜色、结构、比例和关键细节。必须锁定：主体轮廓、结构分区、颜色与比例。【构图蓝图】商品尺度：商品占画面 62%-70%；商品数量与重复视图：只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件；主焦点：右中部主视觉焦点；文案区：左侧约 32% 图文信息区；信息层级：主标题 > 利益副标题 > 两条支撑信息；内容模块：hero_product、benefit_labels；构图原因：让买家先看到商品，再读取利益和支撑信息。【文案系统】headline：“先看整体轮廓”（safe_commercial）；subheadline：“商品结构与比例，一眼建立清晰认知”（safe_commercial）；supporting_points：“正面关系完整呈现”（safe_commercial）；supporting_points：“主视觉只保留一个核心焦点”（scenario_narrative）逐字准确原生绘制，不省略支撑信息。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：一个贯穿整套的视觉主题；风格：专业、克制、可信；色彩：#F2EEE7、#342A24；光线：主光塑造商品，辅助光保留结构细节；空间层次：前景引导、中景商品、背景环境逐层退后；图形语言：与商品轮廓呼应的细线、少量半透明弧面；信息密度：medium。【负面约束】商品一致性规则：商品身份不漂移。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
+      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 portrait-main / gallery，页面角色为 rim_color。回答买家问题：“杯内和杯外的颜色一样吗？”。本页唯一价值是：墨绿杯沿环绕白色内壁。【商品身份】参考素材：图 1（asset-01）：角色=商品身份主参考，可证明=墨绿杯身与白内壁、右侧方弧把和窄白底圈，限制=只有一个角度。商品身份摘要：墨绿直筒杯，白色内壁，右侧单个方弧把，下沿窄白圈。必须锁定：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。【构图蓝图】取景要求：局部主导，画面中心给目标细节，整件只能作次要定位。机位：从杯口斜俯。遮住标题也必须看见：墨绿杯沿环绕白色内壁。只放大参考图可辨的轮廓与表面关系，不补造针脚、纹理、接口或内部结构。标注对应关系（方位指文字所在位置，目标描述不上图，短线避开手指与细节）：「墨绿外壁」放在就近留白，指向杯沿外侧墨绿色区域。「白色内壁」放在就近留白，指向杯口内壁白色区域。商品尺度：杯口弧线斜贯画面，局部占宽 90%；商品数量与重复视图：只呈现一只杯，场景陈设不随货；主焦点：墨绿杯沿环绕白色内壁；文案区：标题沿右下留白，两枚短注贴近色界；信息层级：墨绿杯沿环绕白色内壁 → 杯口这一圈白；内容模块：macro_proof、callout；构图原因：通过杯口展示内外色差。【文案系统】只绘制下列引号内的文案，指令与证据编号不上图。headline：“杯口这一圈白”（safe_commercial）；subheadline：“从外到内，两种颜色相接”（safe_commercial）；supporting_points：“墨绿外壁”（product_fact，事实依据 fact-01）；supporting_points：“白色内壁”（product_fact，事实依据 fact-01）。逐字准确原生绘制，不补写文案。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：从一道白边到书桌一角；风格：专业、克制、可信；色彩：#173E37、#F7F4EB、#35362F；光线：左侧窗光，暗部保留墨绿层次；空间层次：对焦墨绿杯沿环绕白色内壁，背景低反差；图形语言：细引线分指内外；信息密度：medium。【负面约束】商品一致性规则：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
       "output": "",
       "primary_decision_id": "decision-identity",
-      "unique_evidence": "第 2 页提供独立且不重复的可见证据",
-      "has_factual_claims": false,
-      "claim_fact_ids": []
+      "unique_evidence": "墨绿杯沿环绕白色内壁",
+      "has_factual_claims": true,
+      "claim_fact_ids": [
+        "fact-01"
+      ]
     },
     {
       "id": "page-03",
       "placement_id": "portrait-main",
       "surface": "gallery",
-      "role": "scene",
+      "role": "hand_lift",
       "composition_type": "scene",
-      "buyer_question": "商品放入真实空间后的关系如何？",
+      "buyer_question": "拿起时手和杯把怎样接触？",
       "decision_ids": [
         "decision-use"
       ],
@@ -385,66 +408,62 @@
       "fact_ids": [],
       "copy": {
         "headline": {
-          "text": "放进真实场景再理解",
+          "text": "读到这里，喝一口",
           "kind": "safe_commercial",
           "fact_ids": []
         },
-        "subheadline": {
-          "text": "通过环境关系，感受商品进入生活后的状态",
-          "kind": "safe_commercial",
-          "fact_ids": []
-        },
-        "supporting_points": [
+        "supporting_points": [],
+        "microcopy": [
           {
-            "text": "场景只负责建立使用代入",
+            "text": "场景示意",
             "kind": "safe_commercial",
             "fact_ids": []
-          },
-          {
-            "text": "商品结构仍以参考素材为准",
-            "kind": "scenario_narrative",
-            "fact_ids": []
           }
-        ],
-        "microcopy": []
-      },
-      "visual_brief": {
-        "product_scale": "商品占画面 62%-70%",
-        "product_multiplicity": "只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件",
-        "focal_zone": "右中部主视觉焦点",
-        "copy_zone": "左侧约 32% 图文信息区",
-        "hierarchy": "主标题 > 利益副标题 > 两条支撑信息",
-        "graphic_devices": [
-          "与商品轮廓呼应的细线",
-          "少量半透明弧面"
-        ],
-        "lighting": "主光塑造商品，辅助光保留结构细节",
-        "depth": "前景引导、中景商品、背景环境逐层退后",
-        "information_density": "medium",
-        "composition_rationale": "让买家先看到商品，再读取利益和支撑信息",
-        "content_modules": [
-          "lifestyle_scene",
-          "benefit_labels"
         ]
       },
-      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 portrait-main / gallery，页面角色为 scene。回答买家问题：“商品放入真实空间后的关系如何？”。本页唯一价值是：第 3 页提供独立且不重复的可见证据。【商品身份】参考素材：asset-01。商品身份摘要：锁定参考图中的颜色、结构、比例和关键细节。必须锁定：主体轮廓、结构分区、颜色与比例。【构图蓝图】商品尺度：商品占画面 62%-70%；商品数量与重复视图：只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件；主焦点：右中部主视觉焦点；文案区：左侧约 32% 图文信息区；信息层级：主标题 > 利益副标题 > 两条支撑信息；内容模块：lifestyle_scene、benefit_labels；构图原因：让买家先看到商品，再读取利益和支撑信息。【文案系统】headline：“放进真实场景再理解”（safe_commercial）；subheadline：“通过环境关系，感受商品进入生活后的状态”（safe_commercial）；supporting_points：“场景只负责建立使用代入”（safe_commercial）；supporting_points：“商品结构仍以参考素材为准”（scenario_narrative）逐字准确原生绘制，不省略支撑信息。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：一个贯穿整套的视觉主题；风格：专业、克制、可信；色彩：#F2EEE7、#342A24；光线：主光塑造商品，辅助光保留结构细节；空间层次：前景引导、中景商品、背景环境逐层退后；图形语言：与商品轮廓呼应的细线、少量半透明弧面；信息密度：medium。【负面约束】商品一致性规则：商品身份不漂移。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
+      "visual_brief": {
+        "product_scale": "手和杯占宽 62%，右手从画面右侧入镜",
+        "product_multiplicity": "只呈现一只杯，场景陈设不随货",
+        "focal_zone": "手指穿过杯把，杯身离开桌面",
+        "copy_zone": "左上方窗影间，左下角收示意小字",
+        "hierarchy": "手指穿过杯把，杯身离开桌面 → 读到这里，喝一口",
+        "graphic_devices": [
+          "手与桌面落影呼应"
+        ],
+        "lighting": "左侧窗光，暗部保留墨绿层次",
+        "depth": "对焦手指穿过杯把，杯身离开桌面，背景低反差",
+        "information_density": "low",
+        "composition_rationale": "提杯瞬间解释手与把的关系",
+        "content_modules": [
+          "lifestyle_scene",
+          "interaction"
+        ],
+        "shot": "action",
+        "viewpoint": "桌面斜侧",
+        "must_show": "手指穿过杯把，杯身离开桌面",
+        "visual_points": [
+          "指节穿过把手内侧",
+          "杯底和桌面之间露出一线光"
+        ]
+      },
+      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 portrait-main / gallery，页面角色为 hand_lift。回答买家问题：“拿起时手和杯把怎样接触？”。本页唯一价值是：手指穿过杯把，杯身离开桌面。【商品身份】参考素材：图 1（asset-01）：角色=商品身份主参考，可证明=墨绿杯身与白内壁、右侧方弧把和窄白底圈，限制=只有一个角度。商品身份摘要：墨绿直筒杯，白色内壁，右侧单个方弧把，下沿窄白圈。必须锁定：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。【构图蓝图】取景要求：动作主导，接触点和动作结果清楚。机位：桌面斜侧。遮住标题也必须看见：手指穿过杯把，杯身离开桌面。用画面表达，不印成文字：指节穿过把手内侧、杯底和桌面之间露出一线光。用可见关系代替说明文字，保留主体周围的留白。不补写副标题。文字遵循指定区域，不额外绘制引线或标签。商品尺度：手和杯占宽 62%，右手从画面右侧入镜；商品数量与重复视图：只呈现一只杯，场景陈设不随货；主焦点：手指穿过杯把，杯身离开桌面；文案区：左上方窗影间，左下角收示意小字；信息层级：手指穿过杯把，杯身离开桌面 → 读到这里，喝一口；内容模块：lifestyle_scene、interaction；构图原因：提杯瞬间解释手与把的关系。【文案系统】只绘制下列引号内的文案，指令与证据编号不上图。headline：“读到这里，喝一口”（safe_commercial）；microcopy：“场景示意”（safe_commercial）。逐字准确原生绘制，不补写文案。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：从一道白边到书桌一角；风格：专业、克制、可信；色彩：#173E37、#F7F4EB、#35362F；光线：左侧窗光，暗部保留墨绿层次；空间层次：对焦手指穿过杯把，杯身离开桌面，背景低反差；图形语言：手与桌面落影呼应；信息密度：low。【负面约束】商品一致性规则：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
       "output": "",
       "primary_decision_id": "decision-use",
-      "unique_evidence": "第 3 页提供独立且不重复的可见证据",
+      "unique_evidence": "手指穿过杯把，杯身离开桌面",
       "has_factual_claims": false,
       "claim_fact_ids": []
     },
     {
       "id": "page-04",
-      "placement_id": "square-main",
-      "surface": "search_main",
-      "role": "detail",
+      "placement_id": "portrait-main",
+      "surface": "gallery",
+      "role": "handle",
       "composition_type": "detail",
-      "buyer_question": "关键结构细节是否看得清？",
+      "buyer_question": "杯把上下怎样连接？",
       "decision_ids": [
         "decision-detail"
       ],
-      "size": "1200x1200",
+      "size": "1200x1600",
       "references": [
         "asset-01"
       ],
@@ -453,66 +472,86 @@
       ],
       "copy": {
         "headline": {
-          "text": "关键结构，放大看清",
+          "text": "一只把，两处相接",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "subheadline": {
-          "text": "从局部关系理解商品设计",
+          "text": "顺着方弧看握持空间",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "supporting_points": [
           {
-            "text": "近景聚焦本页唯一结构证据",
-            "kind": "safe_commercial",
-            "fact_ids": []
+            "text": "上沿接近杯口",
+            "kind": "product_fact",
+            "fact_ids": [
+              "fact-01"
+            ]
           },
           {
-            "text": "引导线只说明可见位置关系",
-            "kind": "scenario_narrative",
-            "fact_ids": []
+            "text": "下沿回到杯身",
+            "kind": "product_fact",
+            "fact_ids": [
+              "fact-01"
+            ]
           }
         ],
         "microcopy": []
       },
       "visual_brief": {
-        "product_scale": "商品占画面 62%-70%",
-        "product_multiplicity": "只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件",
-        "focal_zone": "右中部主视觉焦点",
-        "copy_zone": "左侧约 32% 图文信息区",
-        "hierarchy": "主标题 > 利益副标题 > 两条支撑信息",
+        "product_scale": "右侧杯把占高 76%，只露小段杯壁",
+        "product_multiplicity": "只呈现一只杯，场景陈设不随货",
+        "focal_zone": "方弧把上下两处连接",
+        "copy_zone": "杯把内侧净空，文字沿左边排列",
+        "hierarchy": "方弧把上下两处连接 → 一只把，两处相接",
         "graphic_devices": [
-          "与商品轮廓呼应的细线",
-          "少量半透明弧面"
+          "两个短定位点"
         ],
-        "lighting": "主光塑造商品，辅助光保留结构细节",
-        "depth": "前景引导、中景商品、背景环境逐层退后",
+        "lighting": "左侧窗光，暗部保留墨绿层次",
+        "depth": "对焦方弧把上下两处连接，背景低反差",
         "information_density": "medium",
-        "composition_rationale": "让买家先看到商品，再读取利益和支撑信息",
+        "composition_rationale": "放大连接位置，免去整杯重复",
         "content_modules": [
-          "macro_proof",
+          "structure_proof",
           "callout"
+        ],
+        "shot": "close",
+        "viewpoint": "正面平视",
+        "must_show": "方弧把上下两处连接",
+        "annotations": [
+          {
+            "text": "上沿接近杯口",
+            "side": "left",
+            "target": "把手上端与杯壁接点"
+          },
+          {
+            "text": "下沿回到杯身",
+            "side": "left",
+            "target": "把手下端与杯壁接点"
+          }
         ]
       },
-      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1200 电商成图，平台为 示例平台，落点为 square-main / search_main，页面角色为 detail。回答买家问题：“关键结构细节是否看得清？”。本页唯一价值是：第 4 页提供独立且不重复的可见证据。【商品身份】参考素材：asset-01。商品身份摘要：锁定参考图中的颜色、结构、比例和关键细节。必须锁定：主体轮廓、结构分区、颜色与比例。【构图蓝图】商品尺度：商品占画面 62%-70%；商品数量与重复视图：只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件；主焦点：右中部主视觉焦点；文案区：左侧约 32% 图文信息区；信息层级：主标题 > 利益副标题 > 两条支撑信息；内容模块：macro_proof、callout；构图原因：让买家先看到商品，再读取利益和支撑信息。【文案系统】headline：“关键结构，放大看清”（safe_commercial）；subheadline：“从局部关系理解商品设计”（safe_commercial）；supporting_points：“近景聚焦本页唯一结构证据”（safe_commercial）；supporting_points：“引导线只说明可见位置关系”（scenario_narrative）逐字准确原生绘制，不省略支撑信息。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：一个贯穿整套的视觉主题；风格：专业、克制、可信；色彩：#F2EEE7、#342A24；光线：主光塑造商品，辅助光保留结构细节；空间层次：前景引导、中景商品、背景环境逐层退后；图形语言：与商品轮廓呼应的细线、少量半透明弧面；信息密度：medium。【负面约束】商品一致性规则：商品身份不漂移。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
+      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 portrait-main / gallery，页面角色为 handle。回答买家问题：“杯把上下怎样连接？”。本页唯一价值是：方弧把上下两处连接。【商品身份】参考素材：图 1（asset-01）：角色=商品身份主参考，可证明=墨绿杯身与白内壁、右侧方弧把和窄白底圈，限制=只有一个角度。商品身份摘要：墨绿直筒杯，白色内壁，右侧单个方弧把，下沿窄白圈。必须锁定：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。【构图蓝图】取景要求：局部主导，画面中心给目标细节，整件只能作次要定位。机位：正面平视。遮住标题也必须看见：方弧把上下两处连接。只放大参考图可辨的轮廓与表面关系，不补造针脚、纹理、接口或内部结构。标注对应关系（方位指文字所在位置，目标描述不上图，短线避开手指与细节）：「上沿接近杯口」放在左侧，指向把手上端与杯壁接点。「下沿回到杯身」放在左侧，指向把手下端与杯壁接点。商品尺度：右侧杯把占高 76%，只露小段杯壁；商品数量与重复视图：只呈现一只杯，场景陈设不随货；主焦点：方弧把上下两处连接；文案区：杯把内侧净空，文字沿左边排列；信息层级：方弧把上下两处连接 → 一只把，两处相接；内容模块：structure_proof、callout；构图原因：放大连接位置，免去整杯重复。【文案系统】只绘制下列引号内的文案，指令与证据编号不上图。headline：“一只把，两处相接”（safe_commercial）；subheadline：“顺着方弧看握持空间”（safe_commercial）；supporting_points：“上沿接近杯口”（product_fact，事实依据 fact-01）；supporting_points：“下沿回到杯身”（product_fact，事实依据 fact-01）。逐字准确原生绘制，不补写文案。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：从一道白边到书桌一角；风格：专业、克制、可信；色彩：#173E37、#F7F4EB、#35362F；光线：左侧窗光，暗部保留墨绿层次；空间层次：对焦方弧把上下两处连接，背景低反差；图形语言：两个短定位点；信息密度：medium。【负面约束】商品一致性规则：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
       "output": "",
       "primary_decision_id": "decision-detail",
-      "unique_evidence": "第 4 页提供独立且不重复的可见证据",
-      "has_factual_claims": false,
-      "claim_fact_ids": []
+      "unique_evidence": "方弧把上下两处连接",
+      "has_factual_claims": true,
+      "claim_fact_ids": [
+        "fact-01"
+      ]
     },
     {
       "id": "page-05",
-      "placement_id": "square-main",
-      "surface": "search_main",
-      "role": "angles",
-      "composition_type": "angles",
-      "buyer_question": "关键结构细节是否看得清？",
+      "placement_id": "portrait-main",
+      "surface": "gallery",
+      "role": "base_ring",
+      "composition_type": "detail",
+      "buyer_question": "杯底边缘是什么颜色？",
       "decision_ids": [
         "decision-detail"
       ],
-      "size": "1200x1200",
+      "size": "1200x1600",
       "references": [
         "asset-01"
       ],
@@ -521,62 +560,82 @@
       ],
       "copy": {
         "headline": {
-          "text": "多个角度，一次看懂",
+          "text": "深绿在这里收边",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "subheadline": {
-          "text": "正面、侧面与背面关系更清楚",
+          "text": "看杯底的一道明暗分界",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "supporting_points": [
           {
-            "text": "不同视角保持同一商品身份",
-            "kind": "safe_commercial",
-            "fact_ids": []
+            "text": "墨绿直筒外壁",
+            "kind": "product_fact",
+            "fact_ids": [
+              "fact-01"
+            ]
           },
           {
-            "text": "结构数量与几何比例不漂移",
-            "kind": "scenario_narrative",
-            "fact_ids": []
+            "text": "下沿窄白圈",
+            "kind": "product_fact",
+            "fact_ids": [
+              "fact-01"
+            ]
           }
         ],
         "microcopy": []
       },
       "visual_brief": {
-        "product_scale": "商品占画面 62%-70%",
-        "product_multiplicity": "只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件",
-        "focal_zone": "右中部主视觉焦点",
-        "copy_zone": "左侧约 32% 图文信息区",
-        "hierarchy": "主标题 > 利益副标题 > 两条支撑信息",
+        "product_scale": "下半杯占宽 82%，底圈落在下三分线",
+        "product_multiplicity": "只呈现一只杯，场景陈设不随货",
+        "focal_zone": "杯壁底端与桌面间的一道窄白圈",
+        "copy_zone": "深色杯壁旁留浅色标题区，注解靠近底部",
+        "hierarchy": "杯壁底端与桌面间的一道窄白圈 → 深绿在这里收边",
         "graphic_devices": [
-          "与商品轮廓呼应的细线",
-          "少量半透明弧面"
+          "水平白线与桌沿平行"
         ],
-        "lighting": "主光塑造商品，辅助光保留结构细节",
-        "depth": "前景引导、中景商品、背景环境逐层退后",
+        "lighting": "左侧窗光，暗部保留墨绿层次",
+        "depth": "对焦杯壁底端与桌面间的一道窄白圈，背景低反差",
         "information_density": "medium",
-        "composition_rationale": "让买家先看到商品，再读取利益和支撑信息",
+        "composition_rationale": "从桌面高度看清下沿收色",
         "content_modules": [
-          "multi_angle_proof",
+          "macro_proof",
           "callout"
+        ],
+        "shot": "close",
+        "viewpoint": "贴桌平视",
+        "must_show": "杯壁底端与桌面间的一道窄白圈",
+        "annotations": [
+          {
+            "text": "墨绿直筒外壁",
+            "side": "auto",
+            "target": "底圈上方深绿色杯壁"
+          },
+          {
+            "text": "下沿窄白圈",
+            "side": "auto",
+            "target": "白色底圈外缘"
+          }
         ]
       },
-      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1200 电商成图，平台为 示例平台，落点为 square-main / search_main，页面角色为 angles。回答买家问题：“关键结构细节是否看得清？”。本页唯一价值是：第 5 页提供独立且不重复的可见证据。【商品身份】参考素材：asset-01。商品身份摘要：锁定参考图中的颜色、结构、比例和关键细节。必须锁定：主体轮廓、结构分区、颜色与比例。【构图蓝图】商品尺度：商品占画面 62%-70%；商品数量与重复视图：只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件；主焦点：右中部主视觉焦点；文案区：左侧约 32% 图文信息区；信息层级：主标题 > 利益副标题 > 两条支撑信息；内容模块：multi_angle_proof、callout；构图原因：让买家先看到商品，再读取利益和支撑信息。【文案系统】headline：“多个角度，一次看懂”（safe_commercial）；subheadline：“正面、侧面与背面关系更清楚”（safe_commercial）；supporting_points：“不同视角保持同一商品身份”（safe_commercial）；supporting_points：“结构数量与几何比例不漂移”（scenario_narrative）逐字准确原生绘制，不省略支撑信息。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：一个贯穿整套的视觉主题；风格：专业、克制、可信；色彩：#F2EEE7、#342A24；光线：主光塑造商品，辅助光保留结构细节；空间层次：前景引导、中景商品、背景环境逐层退后；图形语言：与商品轮廓呼应的细线、少量半透明弧面；信息密度：medium。【负面约束】商品一致性规则：商品身份不漂移。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
+      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 portrait-main / gallery，页面角色为 base_ring。回答买家问题：“杯底边缘是什么颜色？”。本页唯一价值是：杯壁底端与桌面间的一道窄白圈。【商品身份】参考素材：图 1（asset-01）：角色=商品身份主参考，可证明=墨绿杯身与白内壁、右侧方弧把和窄白底圈，限制=只有一个角度。商品身份摘要：墨绿直筒杯，白色内壁，右侧单个方弧把，下沿窄白圈。必须锁定：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。【构图蓝图】取景要求：局部主导，画面中心给目标细节，整件只能作次要定位。机位：贴桌平视。遮住标题也必须看见：杯壁底端与桌面间的一道窄白圈。只放大参考图可辨的轮廓与表面关系，不补造针脚、纹理、接口或内部结构。标注对应关系（方位指文字所在位置，目标描述不上图，短线避开手指与细节）：「墨绿直筒外壁」放在就近留白，指向底圈上方深绿色杯壁。「下沿窄白圈」放在就近留白，指向白色底圈外缘。商品尺度：下半杯占宽 82%，底圈落在下三分线；商品数量与重复视图：只呈现一只杯，场景陈设不随货；主焦点：杯壁底端与桌面间的一道窄白圈；文案区：深色杯壁旁留浅色标题区，注解靠近底部；信息层级：杯壁底端与桌面间的一道窄白圈 → 深绿在这里收边；内容模块：macro_proof、callout；构图原因：从桌面高度看清下沿收色。【文案系统】只绘制下列引号内的文案，指令与证据编号不上图。headline：“深绿在这里收边”（safe_commercial）；subheadline：“看杯底的一道明暗分界”（safe_commercial）；supporting_points：“墨绿直筒外壁”（product_fact，事实依据 fact-01）；supporting_points：“下沿窄白圈”（product_fact，事实依据 fact-01）。逐字准确原生绘制，不补写文案。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：从一道白边到书桌一角；风格：专业、克制、可信；色彩：#173E37、#F7F4EB、#35362F；光线：左侧窗光，暗部保留墨绿层次；空间层次：对焦杯壁底端与桌面间的一道窄白圈，背景低反差；图形语言：水平白线与桌沿平行；信息密度：medium。【负面约束】商品一致性规则：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
       "output": "",
       "primary_decision_id": "decision-detail",
-      "unique_evidence": "第 5 页提供独立且不重复的可见证据",
-      "has_factual_claims": false,
-      "claim_fact_ids": []
+      "unique_evidence": "杯壁底端与桌面间的一道窄白圈",
+      "has_factual_claims": true,
+      "claim_fact_ids": [
+        "fact-01"
+      ]
     },
     {
       "id": "page-06",
       "placement_id": "detail-module",
       "surface": "detail",
-      "role": "diagram",
+      "role": "fit_guide",
       "composition_type": "diagram",
-      "buyer_question": "规格是否适合目标使用空间？",
+      "buyer_question": "含柄宽多少，桌面放得下吗？",
       "decision_ids": [
         "decision-fit"
       ],
@@ -589,62 +648,82 @@
       ],
       "copy": {
         "headline": {
-          "text": "选购之前，先核对关键信息",
+          "text": "书桌上，留多宽",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "subheadline": {
-          "text": "把规格关系转成容易理解的选择指引",
+          "text": "记得把杯把也算进去",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "supporting_points": [
           {
-            "text": "已确认内容清晰标注",
-            "kind": "safe_commercial",
-            "fact_ids": []
+            "text": "含柄总宽 12 cm",
+            "kind": "product_fact",
+            "fact_ids": [
+              "fact-02"
+            ]
           },
           {
-            "text": "缺失参数保留买前核对提示",
-            "kind": "scenario_narrative",
-            "fact_ids": []
+            "text": "杯高 9 cm",
+            "kind": "product_fact",
+            "fact_ids": [
+              "fact-02"
+            ]
           }
         ],
         "microcopy": []
       },
       "visual_brief": {
-        "product_scale": "商品占画面 62%-70%",
-        "product_multiplicity": "只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件",
-        "focal_zone": "右中部主视觉焦点",
-        "copy_zone": "左侧约 32% 图文信息区",
-        "hierarchy": "主标题 > 利益副标题 > 两条支撑信息",
+        "product_scale": "杯身占宽 55%，两侧保留起止点",
+        "product_multiplicity": "只呈现一只杯，场景陈设不随货",
+        "focal_zone": "外沿到把手最远端的宽线与杯高线",
+        "copy_zone": "上方标题，数值跟随量线",
+        "hierarchy": "外沿到把手最远端的宽线与杯高线 → 书桌上，留多宽",
         "graphic_devices": [
-          "与商品轮廓呼应的细线",
-          "少量半透明弧面"
+          "直角尺寸线"
         ],
-        "lighting": "主光塑造商品，辅助光保留结构细节",
-        "depth": "前景引导、中景商品、背景环境逐层退后",
+        "lighting": "左侧窗光，暗部保留墨绿层次",
+        "depth": "对焦外沿到把手最远端的宽线与杯高线，背景低反差",
         "information_density": "medium_high",
-        "composition_rationale": "让买家先看到商品，再读取利益和支撑信息",
+        "composition_rationale": "量线解决桌面占位问题",
         "content_modules": [
-          "decision_diagram",
-          "buyer_guidance"
+          "size_diagram"
+        ],
+        "shot": "diagram",
+        "viewpoint": "正面平视",
+        "must_show": "外沿到把手最远端的宽线与杯高线",
+        "transition": "先交代桌面占位，底部宽线引向下一屏",
+        "annotations": [
+          {
+            "text": "含柄总宽 12 cm",
+            "side": "bottom",
+            "target": "杯身左外缘至右侧把手最远端"
+          },
+          {
+            "text": "杯高 9 cm",
+            "side": "left",
+            "target": "杯底接触面至杯口最高点"
+          }
         ]
       },
-      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 detail-module / detail，页面角色为 diagram。回答买家问题：“规格是否适合目标使用空间？”。本页唯一价值是：第 6 页提供独立且不重复的可见证据。【商品身份】参考素材：asset-01。商品身份摘要：锁定参考图中的颜色、结构、比例和关键细节。必须锁定：主体轮廓、结构分区、颜色与比例。【构图蓝图】商品尺度：商品占画面 62%-70%；商品数量与重复视图：只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件；主焦点：右中部主视觉焦点；文案区：左侧约 32% 图文信息区；信息层级：主标题 > 利益副标题 > 两条支撑信息；内容模块：decision_diagram、buyer_guidance；构图原因：让买家先看到商品，再读取利益和支撑信息。【文案系统】headline：“选购之前，先核对关键信息”（safe_commercial）；subheadline：“把规格关系转成容易理解的选择指引”（safe_commercial）；supporting_points：“已确认内容清晰标注”（safe_commercial）；supporting_points：“缺失参数保留买前核对提示”（scenario_narrative）逐字准确原生绘制，不省略支撑信息。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：一个贯穿整套的视觉主题；风格：专业、克制、可信；色彩：#F2EEE7、#342A24；光线：主光塑造商品，辅助光保留结构细节；空间层次：前景引导、中景商品、背景环境逐层退后；图形语言：与商品轮廓呼应的细线、少量半透明弧面；信息密度：medium_high。【负面约束】商品一致性规则：商品身份不漂移。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
+      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 detail-module / detail，页面角色为 fit_guide。回答买家问题：“含柄宽多少，桌面放得下吗？”。本页唯一价值是：外沿到把手最远端的宽线与杯高线。【商品身份】参考素材：图 1（asset-01）：角色=商品身份主参考，可证明=墨绿杯身与白内壁、右侧方弧把和窄白底圈，限制=只有一个角度。商品身份摘要：墨绿直筒杯，白色内壁，右侧单个方弧把，下沿窄白圈。必须锁定：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。【构图蓝图】取景要求：图解主导，起止位置或步骤关系清楚。机位：正面平视。遮住标题也必须看见：外沿到把手最远端的宽线与杯高线。与相邻画面的衔接：先交代桌面占位，底部宽线引向下一屏。标注对应关系（方位指文字所在位置，目标描述不上图，短线避开手指与细节）：「含柄总宽 12 cm」放在下方，指向杯身左外缘至右侧把手最远端。「杯高 9 cm」放在左侧，指向杯底接触面至杯口最高点。商品尺度：杯身占宽 55%，两侧保留起止点；商品数量与重复视图：只呈现一只杯，场景陈设不随货；主焦点：外沿到把手最远端的宽线与杯高线；文案区：上方标题，数值跟随量线；信息层级：外沿到把手最远端的宽线与杯高线 → 书桌上，留多宽；内容模块：size_diagram；构图原因：量线解决桌面占位问题。【文案系统】只绘制下列引号内的文案，指令与证据编号不上图。headline：“书桌上，留多宽”（safe_commercial）；subheadline：“记得把杯把也算进去”（safe_commercial）；supporting_points：“含柄总宽 12 cm”（product_fact，事实依据 fact-02）；supporting_points：“杯高 9 cm”（product_fact，事实依据 fact-02）。逐字准确原生绘制，不补写文案。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：从一道白边到书桌一角；风格：专业、克制、可信；色彩：#173E37、#F7F4EB、#35362F；光线：左侧窗光，暗部保留墨绿层次；空间层次：对焦外沿到把手最远端的宽线与杯高线，背景低反差；图形语言：直角尺寸线；信息密度：medium_high。【负面约束】商品一致性规则：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
       "output": "",
       "primary_decision_id": "decision-fit",
-      "unique_evidence": "第 6 页提供独立且不重复的可见证据",
-      "has_factual_claims": false,
-      "claim_fact_ids": []
+      "unique_evidence": "外沿到把手最远端的宽线与杯高线",
+      "has_factual_claims": true,
+      "claim_fact_ids": [
+        "fact-02"
+      ]
     },
     {
       "id": "page-07",
       "placement_id": "detail-module",
       "surface": "detail",
-      "role": "trust",
+      "role": "single_unit",
       "composition_type": "trust",
-      "buyer_question": "还有哪些风险和服务边界需要说明？",
+      "buyer_question": "下单一份收到几只？",
       "decision_ids": [
         "decision-trust"
       ],
@@ -657,120 +736,134 @@
       ],
       "copy": {
         "headline": {
-          "text": "把风险与边界说清楚",
+          "text": "一只杯，单独选",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "subheadline": {
-          "text": "购买前需要确认的内容集中呈现",
-          "kind": "safe_commercial",
-          "fact_ids": []
+          "text": "按单只售卖",
+          "kind": "product_fact",
+          "fact_ids": [
+            "fact-02"
+          ]
         },
         "supporting_points": [
           {
-            "text": "事实证据与安全提示明确分层",
+            "text": "一人用，选一只",
             "kind": "safe_commercial",
             "fact_ids": []
           },
           {
-            "text": "未确认服务不写成店铺承诺",
-            "kind": "scenario_narrative",
+            "text": "两人用，记得核对数量",
+            "kind": "safe_commercial",
             "fact_ids": []
           }
         ],
         "microcopy": []
       },
       "visual_brief": {
-        "product_scale": "商品占画面 62%-70%",
-        "product_multiplicity": "只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件",
-        "focal_zone": "右中部主视觉焦点",
-        "copy_zone": "左侧约 32% 图文信息区",
-        "hierarchy": "主标题 > 利益副标题 > 两条支撑信息",
+        "product_scale": "一只杯居左占宽 48%",
+        "product_multiplicity": "只呈现一只杯，场景陈设不随货",
+        "focal_zone": "单只杯独立放置，图中不摆其他器物",
+        "copy_zone": "右侧购物信息，底部无额外卡片",
+        "hierarchy": "单只杯独立放置，图中不摆其他器物 → 一只杯，单独选",
         "graphic_devices": [
-          "与商品轮廓呼应的细线",
-          "少量半透明弧面"
+          "轮廓外留白"
         ],
-        "lighting": "主光塑造商品，辅助光保留结构细节",
-        "depth": "前景引导、中景商品、背景环境逐层退后",
-        "information_density": "medium_high",
-        "composition_rationale": "让买家先看到商品，再读取利益和支撑信息",
+        "lighting": "左侧窗光，暗部保留墨绿层次",
+        "depth": "对焦单只杯独立放置，图中不摆其他器物，背景低反差",
+        "information_density": "medium",
+        "composition_rationale": "隔离道具，交代单只售卖",
         "content_modules": [
           "trust_evidence",
           "buyer_guidance"
-        ]
+        ],
+        "shot": "whole",
+        "viewpoint": "正面略俯",
+        "must_show": "单只杯独立放置，图中不摆其他器物",
+        "transition": "沿用上屏浅底，撤掉尺寸线，单杯靠左回答数量"
       },
-      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 detail-module / detail，页面角色为 trust。回答买家问题：“还有哪些风险和服务边界需要说明？”。本页唯一价值是：第 7 页提供独立且不重复的可见证据。【商品身份】参考素材：asset-01。商品身份摘要：锁定参考图中的颜色、结构、比例和关键细节。必须锁定：主体轮廓、结构分区、颜色与比例。【构图蓝图】商品尺度：商品占画面 62%-70%；商品数量与重复视图：只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件；主焦点：右中部主视觉焦点；文案区：左侧约 32% 图文信息区；信息层级：主标题 > 利益副标题 > 两条支撑信息；内容模块：trust_evidence、buyer_guidance；构图原因：让买家先看到商品，再读取利益和支撑信息。【文案系统】headline：“把风险与边界说清楚”（safe_commercial）；subheadline：“购买前需要确认的内容集中呈现”（safe_commercial）；supporting_points：“事实证据与安全提示明确分层”（safe_commercial）；supporting_points：“未确认服务不写成店铺承诺”（scenario_narrative）逐字准确原生绘制，不省略支撑信息。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：一个贯穿整套的视觉主题；风格：专业、克制、可信；色彩：#F2EEE7、#342A24；光线：主光塑造商品，辅助光保留结构细节；空间层次：前景引导、中景商品、背景环境逐层退后；图形语言：与商品轮廓呼应的细线、少量半透明弧面；信息密度：medium_high。【负面约束】商品一致性规则：商品身份不漂移。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
+      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 detail-module / detail，页面角色为 single_unit。回答买家问题：“下单一份收到几只？”。本页唯一价值是：单只杯独立放置，图中不摆其他器物。【商品身份】参考素材：图 1（asset-01）：角色=商品身份主参考，可证明=墨绿杯身与白内壁、右侧方弧把和窄白底圈，限制=只有一个角度。商品身份摘要：墨绿直筒杯，白色内壁，右侧单个方弧把，下沿窄白圈。必须锁定：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。【构图蓝图】取景要求：完整主体，边缘与数量清楚。机位：正面略俯。遮住标题也必须看见：单只杯独立放置，图中不摆其他器物。与相邻画面的衔接：沿用上屏浅底，撤掉尺寸线，单杯靠左回答数量。文字遵循指定区域，不额外绘制引线或标签。商品尺度：一只杯居左占宽 48%；商品数量与重复视图：只呈现一只杯，场景陈设不随货；主焦点：单只杯独立放置，图中不摆其他器物；文案区：右侧购物信息，底部无额外卡片；信息层级：单只杯独立放置，图中不摆其他器物 → 一只杯，单独选；内容模块：trust_evidence、buyer_guidance；构图原因：隔离道具，交代单只售卖。【文案系统】只绘制下列引号内的文案，指令与证据编号不上图。headline：“一只杯，单独选”（safe_commercial）；subheadline：“按单只售卖”（product_fact，事实依据 fact-02）；supporting_points：“一人用，选一只”（safe_commercial）；supporting_points：“两人用，记得核对数量”（safe_commercial）。逐字准确原生绘制，不补写文案。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：从一道白边到书桌一角；风格：专业、克制、可信；色彩：#173E37、#F7F4EB、#35362F；光线：左侧窗光，暗部保留墨绿层次；空间层次：对焦单只杯独立放置，图中不摆其他器物，背景低反差；图形语言：轮廓外留白；信息密度：medium。【负面约束】商品一致性规则：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
       "output": "",
       "primary_decision_id": "decision-trust",
-      "unique_evidence": "第 7 页提供独立且不重复的可见证据",
-      "has_factual_claims": false,
-      "claim_fact_ids": []
+      "unique_evidence": "单只杯独立放置，图中不摆其他器物",
+      "has_factual_claims": true,
+      "claim_fact_ids": [
+        "fact-02"
+      ]
     },
     {
       "id": "page-08",
       "placement_id": "detail-module",
       "surface": "detail",
-      "role": "closing",
+      "role": "desk_scene",
       "composition_type": "closing",
-      "buyer_question": "还有哪些风险和服务边界需要说明？",
+      "buyer_question": "杯子与书页怎样摆放？",
       "decision_ids": [
-        "decision-trust"
+        "decision-use"
       ],
       "size": "1200x1600",
       "references": [
         "asset-01"
       ],
-      "fact_ids": [
-        "fact-02"
-      ],
+      "fact_ids": [],
       "copy": {
         "headline": {
-          "text": "从认识商品到安心选择",
+          "text": "给书桌添一抹绿",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "subheadline": {
-          "text": "把整套信息收束成清晰的购买路径",
+          "text": "留点空处，翻页更从容",
           "kind": "safe_commercial",
           "fact_ids": []
         },
         "supporting_points": [
           {
-            "text": "回顾外观、场景与选购重点",
+            "text": "杯把朝外",
             "kind": "safe_commercial",
             "fact_ids": []
           },
           {
-            "text": "最后一步提醒核对实际商品信息",
-            "kind": "scenario_narrative",
+            "text": "书页旁留空",
+            "kind": "safe_commercial",
             "fact_ids": []
           }
         ],
-        "microcopy": []
-      },
-      "visual_brief": {
-        "product_scale": "商品占画面 62%-70%",
-        "product_multiplicity": "只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件",
-        "focal_zone": "右中部主视觉焦点",
-        "copy_zone": "左侧约 32% 图文信息区",
-        "hierarchy": "主标题 > 利益副标题 > 两条支撑信息",
-        "graphic_devices": [
-          "与商品轮廓呼应的细线",
-          "少量半透明弧面"
-        ],
-        "lighting": "主光塑造商品，辅助光保留结构细节",
-        "depth": "前景引导、中景商品、背景环境逐层退后",
-        "information_density": "medium_high",
-        "composition_rationale": "让买家先看到商品，再读取利益和支撑信息",
-        "content_modules": [
-          "brand_closing",
-          "benefit_labels"
+        "microcopy": [
+          {
+            "text": "场景示意",
+            "kind": "safe_commercial",
+            "fact_ids": []
+          }
         ]
       },
-      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 detail-module / detail，页面角色为 closing。回答买家问题：“还有哪些风险和服务边界需要说明？”。本页唯一价值是：第 8 页提供独立且不重复的可见证据。【商品身份】参考素材：asset-01。商品身份摘要：锁定参考图中的颜色、结构、比例和关键细节。必须锁定：主体轮廓、结构分区、颜色与比例。【构图蓝图】商品尺度：商品占画面 62%-70%；商品数量与重复视图：只呈现一套售卖商品；多角度仅为同一商品视图，不代表多件；主焦点：右中部主视觉焦点；文案区：左侧约 32% 图文信息区；信息层级：主标题 > 利益副标题 > 两条支撑信息；内容模块：brand_closing、benefit_labels；构图原因：让买家先看到商品，再读取利益和支撑信息。【文案系统】headline：“从认识商品到安心选择”（safe_commercial）；subheadline：“把整套信息收束成清晰的购买路径”（safe_commercial）；supporting_points：“回顾外观、场景与选购重点”（safe_commercial）；supporting_points：“最后一步提醒核对实际商品信息”（scenario_narrative）逐字准确原生绘制，不省略支撑信息。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：一个贯穿整套的视觉主题；风格：专业、克制、可信；色彩：#F2EEE7、#342A24；光线：主光塑造商品，辅助光保留结构细节；空间层次：前景引导、中景商品、背景环境逐层退后；图形语言：与商品轮廓呼应的细线、少量半透明弧面；信息密度：medium_high。【负面约束】商品一致性规则：商品身份不漂移。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
+      "visual_brief": {
+        "product_scale": "杯占宽 28%，书页和桌边进入环境",
+        "product_multiplicity": "只呈现一只杯，场景陈设不随货",
+        "focal_zone": "杯子与打开的书之间留出翻页位置",
+        "copy_zone": "顺着书页左边距排主副标题，桌边收两句短注",
+        "hierarchy": "杯子与打开的书之间留出翻页位置 → 给书桌添一抹绿",
+        "graphic_devices": [
+          "书页弧线呼应杯口"
+        ],
+        "lighting": "左侧窗光，暗部保留墨绿层次",
+        "depth": "对焦杯子与打开的书之间留出翻页位置，背景低反差",
+        "information_density": "medium",
+        "composition_rationale": "用广景交代杯子和书本的空间关系",
+        "content_modules": [
+          "brand_closing",
+          "lifestyle_scene"
+        ],
+        "shot": "context",
+        "viewpoint": "窗边斜俯",
+        "must_show": "杯子与打开的书之间留出翻页位置",
+        "transition": "从单杯拉远到书桌全景，结束阅读"
+      },
+      "prompt": "【页面任务】生成一张完整、可直接交付的 1200x1600 电商成图，平台为 示例平台，落点为 detail-module / detail，页面角色为 desk_scene。回答买家问题：“杯子与书页怎样摆放？”。本页唯一价值是：杯子与打开的书之间留出翻页位置。【商品身份】参考素材：图 1（asset-01）：角色=商品身份主参考，可证明=墨绿杯身与白内壁、右侧方弧把和窄白底圈，限制=只有一个角度。商品身份摘要：墨绿直筒杯，白色内壁，右侧单个方弧把，下沿窄白圈。必须锁定：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。【构图蓝图】取景要求：环境关系主导，保留空间或尺度参照。机位：窗边斜俯。遮住标题也必须看见：杯子与打开的书之间留出翻页位置。与相邻画面的衔接：从单杯拉远到书桌全景，结束阅读。文字遵循指定区域，不额外绘制引线或标签。商品尺度：杯占宽 28%，书页和桌边进入环境；商品数量与重复视图：只呈现一只杯，场景陈设不随货；主焦点：杯子与打开的书之间留出翻页位置；文案区：顺着书页左边距排主副标题，桌边收两句短注；信息层级：杯子与打开的书之间留出翻页位置 → 给书桌添一抹绿；内容模块：brand_closing、lifestyle_scene；构图原因：用广景交代杯子和书本的空间关系。【文案系统】只绘制下列引号内的文案，指令与证据编号不上图。headline：“给书桌添一抹绿”（safe_commercial）；subheadline：“留点空处，翻页更从容”（safe_commercial）；supporting_points：“杯把朝外”（safe_commercial）；supporting_points：“书页旁留空”（safe_commercial）；microcopy：“场景示意”（safe_commercial）。逐字准确原生绘制，不补写文案。字体气质：现代中文无衬线。文案必须与商品、光影和图形建立可见关系，不做顶部悬浮大字。【视觉执行】核心概念：从一道白边到书桌一角；风格：专业、克制、可信；色彩：#173E37、#F7F4EB、#35362F；光线：左侧窗光，暗部保留墨绿层次；空间层次：对焦杯子与打开的书之间留出翻页位置，背景低反差；图形语言：书页弧线呼应杯口；信息密度：medium。【负面约束】商品一致性规则：杯口与白内壁相接、方弧把上下两点接杯身、墨绿外壁、窄白底圈，无盖无印字。不得推断：未证实参数、未证实功能、未证实服务。不改变商品结构、数量、颜色、Logo、接口、缝线或比例；不生成空白文案框、重复圆角卡片、PPT 式排版或与页面任务无关的道具。",
       "output": "",
-      "primary_decision_id": "decision-trust",
-      "unique_evidence": "第 8 页提供独立且不重复的可见证据",
+      "primary_decision_id": "decision-use",
+      "unique_evidence": "杯子与打开的书之间留出翻页位置",
       "has_factual_claims": false,
       "claim_fact_ids": []
     }

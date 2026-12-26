@@ -1,12 +1,73 @@
 #!/usr/bin/env python3
-"""Backward-compatible project contract for dst-skills v7.0 through v9.0."""
+"""Backward-compatible project contract for dst-skills v7.0 through v8.5."""
 
 import hashlib
 import json
 import math
 import re
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
+
+
+IMAGE_API_MODELS = {
+    "gpt-image-2.5-sunburst",
+    "gpt-image-2.5-flare",
+    "gpt-image-2.5-sunburst-2026-09-08",
+    "gpt-image-2.5-flare-2026-09-08",
+}
+DEFAULT_IMAGE_API_MODEL = "gpt-image-2.5-sunburst"
+
+
+def _safe_https_url(value):
+    if not isinstance(value, str) or any(character.isspace() for character in value):
+        return False
+    try:
+        parsed = urlsplit(value)
+        parsed.port  # Validate malformed port numbers too.
+        return bool(parsed.scheme == "https" and parsed.hostname and not (
+            parsed.username or parsed.password or parsed.query or parsed.fragment))
+    except ValueError:
+        return False
+
+
+def validate_generation_config(project):
+    """Validate optional API routing without changing legacy built-in projects."""
+    if "generation_config" not in project:
+        return []
+    config = project["generation_config"]
+    if not isinstance(config, dict):
+        return ["generation-config:must-be-object"]
+    if config.get("channel") not in ("codex_image", "openai_images_api"):
+        return ["generation-config:unsupported-channel"]
+    if config["channel"] == "codex_image":
+        return [] if set(config) == {"channel"} else ["generation-config:builtin-model-not-configurable"]
+    errors = []
+    allowed = {"channel", "model", "canonical_model", "model_evidence",
+               "base_url", "api_key_env", "request_format", "quality"}
+    if set(config) - allowed:
+        errors.append("generation-config:unsupported-field-use-env-for-secrets")
+    model = config.get("model", DEFAULT_IMAGE_API_MODEL)
+    if not isinstance(model, str) or not model or model != model.strip():
+        errors.append("generation-config:invalid-model-id")
+    elif model not in IMAGE_API_MODELS:
+        evidence = config.get("model_evidence", "")
+        if (config.get("canonical_model") not in tuple(IMAGE_API_MODELS)
+                or not _safe_https_url(evidence)):
+            errors.append("generation-config:unverified-model-alias")
+    elif config.get("canonical_model", model) != model:
+        errors.append("generation-config:canonical-model-mismatch")
+    if config.get("request_format", "multipart") not in ("multipart", "json"):
+        errors.append("generation-config:unsupported-request-format")
+    if config.get("quality", "high") not in ("auto", "low", "medium", "high", "xhigh", "max"):
+        errors.append("generation-config:unsupported-quality")
+    if not _safe_https_url(config.get("base_url")):
+        errors.append("generation-config:invalid-base-url")
+    for field, default in (("api_key_env", "DST_IMAGE_API_KEY"),):
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", str(config.get(field, default))):
+            errors.append(f"generation-config:invalid-env-name:{field}")
+    return errors
 
 
 PROMPT_SECTIONS = (
@@ -99,16 +160,14 @@ def _copy_texts(copy_value):
 
 
 def _execution_manifest_sha256(project):
-    pages = [
+    payload = [
         {field: page.get(field) for field in EXECUTION_MANIFEST_FIELDS}
         for page in project.get("pages", [])
     ]
-    payload = pages
-    if project.get("schema_version") == "9.0":
-        payload = {
-            "generation_channel": project.get("generation_channel"),
-            "pages": pages,
-        }
+    # Preserve pre-8.5 hashes. New built-in jobs bind the same source evidence as API jobs.
+    if "generation_config" in project or project.get("skill_version") == "8.5.0":
+        payload = {"pages": payload, "generation_config": project.get("generation_config"),
+                   "source_assets": project.get("source_assets", [])}
     encoded = json.dumps(
         payload,
         ensure_ascii=False,
@@ -132,12 +191,311 @@ def _contains_copy_placeholder(text):
         re.search(r"第\s*\d+\s*页核心价值", text)
     )
 
+
+# New projects describe what a buyer should see, independently of page labels.
+SHOT_DIRECTIONS = {
+    "whole": "完整主体，边缘与数量清楚",
+    "close": "局部主导，画面中心给目标细节，整件只能作次要定位",
+    "action": "动作主导，接触点和动作结果清楚",
+    "context": "环境关系主导，保留空间或尺度参照",
+    "comparison": "对照主导，统一可比条件，差异直接相邻",
+    "diagram": "图解主导，起止位置或步骤关系清楚",
+    "flatlay": "平铺主导，物件分离且数量可数",
+}
+
+
+DIRECTION_LABELS = {
+    "viewpoint": "机位",
+    "must_show": "遮住标题也必须看见",
+    "transition": "与相邻画面的衔接",
+}
+
+
+def _matched_sequence(page, brief):
+    modules = brief.get("content_modules", [])
+    if page.get("composition_type") == "comparison":
+        return brief.get("shot") == "comparison" and "comparison_matrix" in modules
+    return (page.get("composition_type") == "process"
+            and brief.get("shot") in ("action", "diagram")
+            and any(m in modules for m in ("process_steps", "operation_steps")))
+
+
+def _normalized(value):
+    if not isinstance(value, str):
+        return ""
+    return re.sub(r"[\W_]+", "", value.casefold())
+
+
+def _visual_support(page, editorial=False):
+    """Sparse copy needs two distinct, non-printed observations."""
+    brief = page.get("visual_brief")
+    if not isinstance(brief, dict) or brief.get("information_density") != "low":
+        return False
+    mode, shot = page.get("composition_type"), brief.get("shot")
+    modules = brief.get("content_modules", [])
+    if mode == "scene":
+        allowed = ("action", "context") if editorial else ("action",)
+        if shot not in allowed or "lifestyle_scene" not in modules:
+            return False
+    elif editorial and mode == "detail" and shot == "close":
+        if not any(m in modules for m in ("macro_proof", "structure_proof", "material_proof")):
+            return False
+    elif mode != "comparison" or not _matched_sequence(page, brief):
+        return False
+    cues = brief.get("visual_points")
+    if not isinstance(cues, list) or len(cues) < 2:
+        return False
+    normalized = {_normalized(cue) for cue in cues}
+    if editorial:
+        if normalized.intersection(map(_normalized, _copy_texts(page.get("copy")))):
+            return False
+        if any(re.fullmatch(r"(?:很|有|更|非常)?(?:高级|精致|简约|好看|美观|质感|时尚|大气|漂亮|优雅)(?:感)?", cue)
+               for cue in normalized):
+            return False
+    return "" not in normalized and len(normalized) == len(cues)
+
+
+ANNOTATION_SIDES = {"left": "左侧", "right": "右侧", "top": "上方", "bottom": "下方", "auto": "就近留白"}
+
+
+def _restates_heading(copy):
+    """Catch short reordered descriptions, without collapsing numeric variants."""
+    def terms(text):
+        text = re.sub(r"[的了]", "", _normalized(text))
+        return text.replace("缘", "边")
+
+    headings = [terms(text) for text in _copy_texts({k: copy.get(k) for k in ("headline", "subheadline")})]
+    for line in _copy_texts({"supporting_points": copy.get("supporting_points")}):
+        label = terms(line)
+        if len(label) < 5 or not re.fullmatch(r"[一-鿿]+", label):
+            continue
+        for title in headings:
+            if len(label) <= len(title) <= len(label) + 1 and Counter(label) <= Counter(title):
+                return True
+    return False
+
+
+def _validate_editorial(project):
+    from compile_prompts import compile_page_prompt
+
+    errors, patterns, shots = [], [], set()
+    for page in project.get("pages", []):
+        pid, brief = page.get("id"), page.get("visual_brief")
+        copy = page.get("copy")
+        if not isinstance(brief, dict) or not isinstance(copy, dict):
+            continue
+        if _restates_heading(copy):
+            errors.append(f"{pid}:copy-restates-heading")
+        points = copy.get("supporting_points")
+        if (copy and isinstance(points, list) and page.get("surface") != "sku"
+                and not _matched_sequence(page, brief)):
+            patterns.append((brief.get("information_density"), len(points), bool(copy.get("subheadline"))))
+            shots.add(str(brief.get("shot")))
+        modules = brief.get("content_modules", [])
+        marks = brief.get("annotations", [])
+        if not isinstance(marks, list):
+            errors.append(f"{pid}:invalid-annotations")
+            continue
+        if not marks and ("callout" in modules or "size_diagram" in modules):
+            errors.append(f"{pid}:missing-annotations")
+        seen = set()
+        for i, mark in enumerate(marks, 1):
+            if (not isinstance(mark, dict) or mark.get("text") not in _copy_texts(copy)
+                    or not _normalized(mark.get("target")) or mark.get("text") in seen
+                    or str(mark.get("side")) not in ANNOTATION_SIDES):
+                errors.append(f"{pid}:invalid-annotation:{i}")
+            else:
+                seen.add(mark["text"])
+                if "size_diagram" in modules:
+                    ends = re.split(r"至|到|→|\bto\b", mark["target"], maxsplit=1, flags=re.I)
+                    if len(ends) != 2 or not all(map(_normalized, ends)) or _normalized(ends[0]) == _normalized(ends[1]):
+                        errors.append(f"{pid}:measurement-needs-endpoints:{i}")
+        if page.get("prompt") != compile_page_prompt(project, page):
+            errors.append(f"{pid}:prompt-editorial-mismatch")
+    if (project.get("target", {}).get("full_set") and len(patterns) >= 5
+            and len(shots) >= 3 and all(pattern == patterns[0] for pattern in patterns)):
+        errors.append("set:uniform-copy-rhythm")
+    return errors
+
+
+def _review_editorial(page, result):
+    errors = []
+    pid, brief = page.get("id"), page["visual_brief"]
+    planned = brief.get("annotations", [])
+    observed = result.get("observed_annotations", [])
+    if not isinstance(planned, list) or not isinstance(observed, list) or len(planned) != len(observed):
+        errors.append(f"{pid}:annotation-count-mismatch")
+    else:
+        for i, (expected, actual) in enumerate(zip(planned, observed), 1):
+            if (not isinstance(actual, dict) or not isinstance(expected, dict)
+                    or actual.get("clear") is not True
+                    or any(actual.get(k) != expected.get(k) for k in ("text", "target"))
+                    or str(actual.get("side")) not in ANNOTATION_SIDES or actual["side"] == "auto"
+                    or expected.get("side") not in ("auto", actual["side"])):
+                errors.append(f"{pid}:annotation-mismatch:{i}")
+    if brief.get("shot") == "close":
+        check = result.get("reference_check")
+        if (not isinstance(check, dict) or check.get("asset_id") not in page.get("references", [])
+                or check.get("consistent") is not True or len(_normalized(check.get("observation"))) < 8):
+            errors.append(f"{pid}:review-reference-check")
+    cues = brief.get("visual_points")
+    if isinstance(cues, list) and cues:
+        observations = result.get("visual_point_observations")
+        if (not isinstance(observations, list) or len(observations) != len(cues)
+                or len(set(map(_normalized, observations))) != len(cues)
+                or any(len(_normalized(o)) < 4 or _normalized(o) == _normalized(c)
+                       for c, o in zip(cues, observations))):
+            errors.append(f"{pid}:review-visual-points")
+    return errors
+
+
+def validate_readable_plan(path):
+    """Catch unrendered values in user-facing Markdown before confirmation."""
+    if not path.is_file():
+        return ["missing-plan-document-file"]
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except UnicodeError:
+        return ["plan:invalid-encoding"]
+    if not any(line.strip() for line in lines):
+        return ["plan:empty"]
+    placeholder = re.compile(r"(?<![a-z0-9_])(?:undefined|null|nan|\[object object\])(?![a-z0-9_])", re.I)
+    return [f"plan:unresolved-placeholder:{n}" for n, line in enumerate(lines, 1) if placeholder.search(line)]
+
+
+def _validate_direction(pages, editorial=False):
+    errors = []
+    layouts, whole_views, proofs = {}, {}, {}
+    details = [p for p in pages if p.get("surface") == "detail"]
+    for page in pages:
+        pid = page.get("id", "unknown-page")
+        brief = page.get("visual_brief")
+        if not isinstance(brief, dict):
+            continue  # already diagnosed by the layout checker
+        shot = brief.get("shot")
+        if not isinstance(shot, str) or shot not in SHOT_DIRECTIONS:
+            errors.append(f"{pid}:invalid-shot")
+            continue
+        prompt = str(page.get("prompt", ""))
+        if SHOT_DIRECTIONS[shot] not in prompt:
+            errors.append(f"{pid}:prompt-missing-art-direction:shot")
+        fields = ["viewpoint", "must_show"]
+        if page.get("surface") == "detail" and len(details) > 1:
+            fields.append("transition")
+        for field in fields:
+            value = brief.get(field)
+            if not _normalized(value):
+                errors.append(f"{pid}:missing-art-direction:{field}")
+            elif f"{DIRECTION_LABELS[field]}：{value}。" not in prompt:
+                errors.append(f"{pid}:prompt-missing-art-direction:{field}")
+        if brief.get("information_density") not in ("low", "medium", "medium_high"):
+            errors.append(f"{pid}:invalid-information-density")
+        if "visual_points" in brief:
+            if not _visual_support(page, editorial):
+                errors.append(f"{pid}:invalid-visual-points")
+            elif any(cue not in prompt for cue in brief["visual_points"]):
+                errors.append(f"{pid}:prompt-missing-art-direction:visual_points")
+
+        copy = page.get("copy")
+        if isinstance(copy, dict) and copy:
+            lines = _copy_texts({k: v for k, v in copy.items() if k != "microcopy"})
+            normalized = [_normalized(line) for line in lines]
+            if len(set(normalized)) != len(normalized):
+                errors.append(f"{pid}:duplicate-copy-point")
+            if any(re.search(r"(?:^|[:：])\s*(?:请)?以(?:商品|产品|店铺)?(?:详情页?|实际|实物|说明书|页面)为准[。.!！ ]*$", line)
+                   for line in lines):
+                errors.append(f"{pid}:empty-commercial-answer")
+
+        # Identity/variant images need controlled framing. Same-camera sequences
+        # and comparisons must still supply a distinct, observable difference.
+        if page.get("surface") == "sku" or (page.get("surface") == "search_main" and not copy):
+            continue
+        proof = _normalized(brief.get("must_show"))
+        if proof and proof in proofs:
+            errors.append(f"{pid}:repeated-visible-proof:{proofs[proof]}")
+        proofs.setdefault(proof, pid)
+        if _matched_sequence(page, brief):
+            continue
+        layout = tuple(_normalized(brief.get(k)) for k in ("product_scale", "focal_zone", "copy_zone", "viewpoint"))
+        if layout in layouts:
+            errors.append(f"{pid}:repeated-layout:{layouts[layout]}")
+        layouts.setdefault(layout, pid)
+        if shot == "whole":
+            group = whole_views.setdefault(_normalized(brief.get("viewpoint")), [])
+            if len(group) >= 2:
+                errors.append(f"{pid}:repeated-whole-view:{group[0]}")
+            group.append(pid)
+    return errors
+
+
+def _review_mentions(evidence, page_ids):
+    """Match identifiers as tokens, including next to CJK text."""
+    names = sorted((str(pid) for pid in page_ids if pid), key=len, reverse=True)
+    if not names or not isinstance(evidence, str):
+        return [], ""
+    pattern = r"(?<![a-zA-Z0-9_-])(?:" + "|".join(map(re.escape, names)) + r")(?![a-zA-Z0-9_-])"
+    return list(dict.fromkeys(re.findall(pattern, evidence))), _normalized(re.sub(pattern, "", evidence))
+
+
+def _validate_visual_review(pages, review, full_set, editorial=False):
+    errors = []
+    by_id = {p.get("id"): p for p in pages}
+    seen = set()
+    observations = {}
+    for result in review.get("pages", []):
+        pid = result.get("page_id")
+        if pid not in by_id or pid in seen:
+            errors.append(f"review:unexpected-page-result:{pid}")
+            continue
+        seen.add(pid)
+        observation = _normalized(result.get("evidence"))
+        if observation and observation in observations:
+            errors.append(f"{pid}:repeated-review-evidence:{observations[observation]}")
+        observations.setdefault(observation, pid)
+        brief = by_id[pid].get("visual_brief")
+        if not isinstance(brief, dict):
+            continue
+        if editorial:
+            errors.extend(_review_editorial(by_id[pid], result))
+        expected, observed = brief.get("shot"), result.get("observed_shot")
+        if observed != expected:
+            errors.append(f"{pid}:review-shot-mismatch:{expected}:{observed}")
+        if result.get("proof_visible") is not True or result.get("deviation") != "":
+            errors.append(f"{pid}:review-unresolved-deviation")
+
+    checks = review.get("set_checks", {})
+    if full_set:
+        diversity = checks.get("composition_diversity")
+        evidence = diversity.get("evidence", "") if isinstance(diversity, dict) else ""
+        mentioned, observation = _review_mentions(evidence, by_id)
+        if len(mentioned) < 2 or len(observation) < 8:
+            errors.append("review:composition-needs-page-comparison")
+    details = [p.get("id") for p in pages if p.get("surface") == "detail"]
+    if len(details) > 1:
+        check = checks.get("detail_flow")
+        if not isinstance(check, dict) or check.get("status") != "pass":
+            errors.append("review:detail-flow-required")
+        else:
+            mentioned, observation = _review_mentions(check.get("evidence"), by_id)
+            if len(observation) < 8:
+                errors.append("review:detail-flow-needs-observation")
+            order = [pid for pid in mentioned if pid in details]
+            if len(order) == len(details) and order != details:
+                errors.append("review:detail-flow-out-of-order")
+            for pid in details:
+                if str(pid) not in mentioned:
+                    errors.append(f"review:detail-flow-missing-page:{pid}")
+    return errors
+
+
 def validate_project(project, project_dir=None):
     """Return validation errors for one project document."""
     errors = []
     pages = project.get("pages", [])
     target = project.get("target", {})
     research = project.get("research", [])
+    generation_config = project.get("generation_config", {})
+    uses_image_api = isinstance(generation_config, dict) and generation_config.get("channel") == "openai_images_api"
 
     schema_version = project.get("schema_version")
     supported_versions = {
@@ -147,31 +505,23 @@ def validate_project(project, project_dir=None):
         "8.0": "8.0.0",
         "8.1": "8.1.0",
         "8.2": "8.2.0",
-        "9.0": "9.0.0",
     }
     if schema_version not in supported_versions:
         errors.append("unsupported-schema-version")
-    elif project.get("skill_version") != supported_versions[schema_version]:
+    elif (project.get("skill_version") != supported_versions[schema_version]
+          and not (schema_version == "8.2" and project.get("skill_version") in ("8.3.0", "8.4.0", "8.5.0"))):
         errors.append(
             f"skill-version-must-be-{supported_versions[schema_version]}"
         )
-    uses_surface_contract = schema_version in {"7.1", "7.2", "8.0", "8.1", "8.2", "9.0"}
-    uses_composition_contract = schema_version in {"7.2", "8.0", "8.1", "8.2", "9.0"}
-    is_v8x = schema_version in {"8.0", "8.1", "8.2", "9.0"}
+    errors.extend(validate_generation_config(project))
+    uses_surface_contract = schema_version in {"7.1", "7.2", "8.0", "8.1", "8.2"}
+    uses_composition_contract = schema_version in {"7.2", "8.0", "8.1", "8.2"}
+    is_v8x = schema_version in {"8.0", "8.1", "8.2"}
     is_v81 = schema_version == "8.1"
-    is_v82 = schema_version in {"8.2", "9.0"}
-    is_v9 = schema_version == "9.0"
-    raw_generation_channel = project.get("generation_channel")
-    generation_channel = (
-        raw_generation_channel if isinstance(raw_generation_channel, str) else None
-    )
-    if is_v9 and generation_channel not in {
-        "codex_image_with_arkcli_fallback",
-        "codex_image",
-        "arkcli_seedream_5_pro",
-    }:
-        errors.append(f"unsupported-generation-channel:{raw_generation_channel}")
-    uses_claim_contract = schema_version in {"8.1", "8.2", "9.0"}
+    is_v82 = schema_version == "8.2"
+    editorial = is_v82 and project.get("skill_version") == "8.5.0"
+    is_v84 = editorial or (is_v82 and project.get("skill_version") == "8.4.0")
+    uses_claim_contract = schema_version in {"8.1", "8.2"}
     if project.get("status") in {"generating", "review", "accepted"}:
         if project.get("confirmation", {}).get("status") != "confirmed":
             errors.append("generation-requires-confirmed-plan")
@@ -444,34 +794,17 @@ def validate_project(project, project_dir=None):
             except (TypeError, ValueError):
                 errors.append(f"{placement_id}:invalid-selected-size:{size}")
                 continue
+            if width % 16 or height % 16:
+                errors.append(
+                    f"{placement_id}:image2-size-edge-must-be-multiple-of-16:{size}"
+                )
+            if max(width, height) > 3840 or (max(width, height) == 3840 and not uses_image_api):
+                errors.append(f"{placement_id}:image2-size-edge-too-long:{size}")
+            if max(width, height) / min(width, height) > 3:
+                errors.append(f"{placement_id}:image2-size-ratio-too-extreme:{size}")
             pixels = width * height
-            uses_seedream_size_contract = is_v9 and generation_channel in {
-                "codex_image_with_arkcli_fallback",
-                "arkcli_seedream_5_pro",
-            }
-            uses_image2_size_contract = generation_channel != "arkcli_seedream_5_pro"
-            if uses_seedream_size_contract:
-                if max(width, height) / min(width, height) > 16:
-                    errors.append(
-                        f"{placement_id}:seedream-pro-size-ratio-too-extreme:{size}"
-                    )
-                if pixels < 921600 or pixels > 4624220:
-                    errors.append(
-                        f"{placement_id}:seedream-pro-size-pixel-count-invalid:{size}"
-                    )
-            if uses_image2_size_contract:
-                if width % 16 or height % 16:
-                    errors.append(
-                        f"{placement_id}:image2-size-edge-must-be-multiple-of-16:{size}"
-                    )
-                if max(width, height) >= 3840:
-                    errors.append(f"{placement_id}:image2-size-edge-too-long:{size}")
-                if max(width, height) / min(width, height) > 3:
-                    errors.append(f"{placement_id}:image2-size-ratio-too-extreme:{size}")
-                if pixels < 655360 or pixels > 8294400:
-                    errors.append(
-                        f"{placement_id}:image2-size-pixel-count-invalid:{size}"
-                    )
+            if pixels < 655360 or pixels > 8294400:
+                errors.append(f"{placement_id}:image2-size-pixel-count-invalid:{size}")
             divisor = math.gcd(width, height)
             actual_ratio = f"{width // divisor}:{height // divisor}"
             if placement.get("aspect_ratio") != actual_ratio:
@@ -876,7 +1209,7 @@ def validate_project(project, project_dir=None):
             if not isinstance(copy_value, dict):
                 errors.append(f"{page_id}:copy-must-be-structured")
             elif not copy_value:
-                if page.get("surface") != "search_main":
+                if page.get("surface") != "search_main" and not (is_v84 and page.get("surface") == "sku"):
                     errors.append(f"{page_id}:non-search-page-requires-copy-system")
             else:
                 headline = copy_value.get("headline")
@@ -886,13 +1219,17 @@ def validate_project(project, project_dir=None):
                     headline.get("text", "")
                 ).strip():
                     errors.append(f"{page_id}:commercial-copy-needs-headline")
-                if not isinstance(subheadline, dict) or not str(
-                    subheadline.get("text", "")
-                ).strip():
+                sparse = is_v84 and _visual_support(page, editorial)
+                omit_subtitle = (editorial and sparse and page.get("composition_type") == "scene"
+                                 and "subheadline" not in copy_value)
+                if not omit_subtitle and (not isinstance(subheadline, dict)
+                                          or not str(subheadline.get("text", "")).strip()):
                     errors.append(f"{page_id}:commercial-copy-needs-subheadline")
-                if not isinstance(supporting_points, list) or len(
-                    supporting_points
-                ) < 2:
+                if (
+                    not isinstance(supporting_points, list)
+                    or (is_v84 and not all(isinstance(point, dict) for point in supporting_points))
+                    or (len(supporting_points) < 2 and not sparse)
+                ):
                     errors.append(
                         f"{page_id}:commercial-copy-needs-supporting-content"
                     )
@@ -1033,6 +1370,17 @@ def validate_project(project, project_dir=None):
             if page_id not in generation_by_page:
                 errors.append(f"{page_id}:missing-generation-record")
 
+    if not editorial and any(isinstance(p.get("visual_brief"), dict)
+                             and "annotations" in p["visual_brief"] for p in pages):
+        errors.append("annotations-require-8.5.0")
+    if is_v84:
+        errors.extend(_validate_direction(pages, editorial))
+        if editorial:
+            errors.extend(_validate_editorial(project))
+    elif any(isinstance(p.get("visual_brief"), dict)
+             and {"shot", "viewpoint", "must_show"} <= p["visual_brief"].keys() for p in pages):
+        errors.append("visual-direction-requires-8.4.0")
+
     if is_v82:
         for placement_id, placement in placement_by_id.items():
             try:
@@ -1059,7 +1407,7 @@ def validate_project(project, project_dir=None):
                     text = str(block.get("text", "")).strip()
                     if text:
                         commercial_lines.append(text)
-            for block in copy_value.get("supporting_points", []):
+            for block in copy_value.get("supporting_points") or []:
                 if isinstance(block, dict):
                     text = str(block.get("text", "")).strip()
                     if text:
@@ -1092,9 +1440,10 @@ def validate_project(project, project_dir=None):
                         f"{decision_id}:{count}"
                     )
 
-    common_generation_fields = (
+    required_generation_fields = (
         "tool",
         "model",
+        "request_id",
         "generated_at",
         "prompt",
         "source_asset_ids",
@@ -1103,7 +1452,7 @@ def validate_project(project, project_dir=None):
         "post_processing",
     )
     if is_v82:
-        common_generation_fields = common_generation_fields + (
+        required_generation_fields = required_generation_fields + (
             "attempt",
             "prompt_sha256",
             "plan_sha256",
@@ -1125,17 +1474,6 @@ def validate_project(project, project_dir=None):
 
     for record in project.get("generation_log", []):
         page_id = record.get("page_id", "unknown-page")
-        is_ark_record = is_v9 and record.get("tool") == "arkcli.+gen"
-        required_generation_fields = common_generation_fields + (
-            (
-                "status",
-                "arkcli_version",
-                "resource_id",
-                "watermark",
-            )
-            if is_ark_record
-            else ("request_id",)
-        )
         for field in required_generation_fields:
             value = record.get(field)
             if value is None or value == "":
@@ -1145,72 +1483,36 @@ def validate_project(project, project_dir=None):
         for source_asset_id in record.get("source_asset_ids", []):
             if source_asset_id not in asset_ids:
                 errors.append(f"{page_id}:unknown-generation-source:{source_asset_id}")
-        if is_v9 and generation_channel == "arkcli_seedream_5_pro":
-            if not is_ark_record:
-                errors.append(f"{page_id}:final-image-tool-must-be-arkcli-gen")
-        elif is_v9 and generation_channel == "codex_image":
-            if is_ark_record:
-                errors.append(f"{page_id}:final-image-tool-must-be-codex-imagegen")
-        elif is_v9 and generation_channel == "codex_image_with_arkcli_fallback":
-            if is_ark_record:
-                fallback = record.get("fallback_from")
-                if not isinstance(fallback, dict):
-                    errors.append(f"{page_id}:arkcli-fallback-requires-codex-failure")
-                else:
-                    for field in (
-                        "channel",
-                        "tool",
-                        "attempted_at",
-                        "error_type",
-                        "error_summary",
-                    ):
-                        value = fallback.get(field)
-                        if not isinstance(value, str) or not value.strip():
-                            errors.append(
-                                f"{page_id}:incomplete-fallback-record:{field}"
-                            )
-                    if fallback.get("channel") != "codex_image":
-                        errors.append(f"{page_id}:fallback-source-must-be-codex-image")
-                    if not isinstance(fallback.get("tool"), str) or fallback.get("tool") not in {
-                        "codex_image_gen",
-                        "codex_image_edit",
-                        "image_gen.imagegen",
-                    }:
-                        errors.append(f"{page_id}:invalid-fallback-source-tool")
-                    if not isinstance(fallback.get("error_type"), str) or fallback.get("error_type") not in {
-                        "tool_unavailable",
-                        "request_failed",
-                        "no_image_output",
-                    }:
-                        errors.append(f"{page_id}:invalid-fallback-trigger")
-                    fallback_at = _parse_datetime(fallback.get("attempted_at"))
-                    if fallback_at is None:
-                        errors.append(f"{page_id}:invalid-fallback-attempted-at")
-                    else:
-                        generated_at = _parse_datetime(record.get("generated_at"))
-                        if generated_at is not None and generated_at <= fallback_at:
-                            errors.append(
-                                f"{page_id}:fallback-generation-must-follow-codex-failure"
-                            )
-
-        if is_ark_record:
-            if record.get("model") != "doubao-seedream-5-0-pro-260628":
-                errors.append(f"{page_id}:final-image-model-must-be-seedream-5-pro")
-            if record.get("status") != "succeeded":
-                errors.append(f"{page_id}:arkcli-generation-must-succeed")
-            resource_id = str(record.get("resource_id", ""))
-            if resource_id != "doubao-seedream-5-0-pro-260628" and not resource_id.startswith(
-                "ep-"
-            ):
-                errors.append(f"{page_id}:invalid-arkcli-generation-resource")
-            if record.get("watermark") is not False:
-                errors.append(f"{page_id}:arkcli-watermark-must-be-false")
+        config = project.get("generation_config", {})
+        api_channel = isinstance(config, dict) and config.get("channel") == "openai_images_api"
+        if api_channel:
+            if record.get("tool") != "openai_images_api":
+                errors.append(f"{page_id}:generation-channel-mismatch")
+            if record.get("model") != config.get("model", DEFAULT_IMAGE_API_MODEL):
+                errors.append(f"{page_id}:api-request-model-mismatch")
+            expected_models = (config.get("model", DEFAULT_IMAGE_API_MODEL),
+                               config.get("canonical_model", config.get("model", DEFAULT_IMAGE_API_MODEL)))
+            if record.get("returned_model") is not None and record.get("returned_model") not in expected_models:
+                errors.append(f"{page_id}:api-returned-model-mismatch")
+            if str(record.get("api_base_url", config.get("base_url", ""))).rstrip("/") != str(config.get("base_url", "")).rstrip("/"):
+                errors.append(f"{page_id}:api-base-url-mismatch")
+            if record.get("endpoint") != "/images/edits":
+                errors.append(f"{page_id}:api-reference-edit-endpoint-required")
+            if record.get("request_format") != config.get("request_format", "multipart"):
+                errors.append(f"{page_id}:api-request-format-mismatch")
+            references = next((p.get("references", []) for p in pages if p.get("id") == page_id), [])
+            if not references or record.get("source_asset_ids") != references:
+                errors.append(f"{page_id}:api-reference-input-mismatch")
         elif record.get("tool") not in {
             "codex_image_gen",
             "codex_image_edit",
             "image_gen.imagegen",
         }:
             errors.append(f"{page_id}:final-image-tool-must-be-codex-imagegen")
+        if editorial and not api_channel:
+            references = next((p.get("references") for p in pages if p.get("id") == page_id), None)
+            if references and record.get("source_asset_ids") != references:
+                errors.append(f"{page_id}:builtin-reference-input-mismatch")
         page_prompt = next(
             (page.get("prompt") for page in pages if page.get("id") == page_id), None
         )
@@ -1291,6 +1593,8 @@ def validate_project(project, project_dir=None):
 
     if project.get("status") in {"review", "accepted"}:
         review = project.get("review", {})
+        if is_v84:
+            errors.extend(_validate_visual_review(pages, review, target.get("full_set"), editorial))
         if uses_composition_contract and target.get("full_set"):
             set_checks = review.get("set_checks", {})
             required_set_checks = (
@@ -1390,6 +1694,8 @@ def validate_project(project, project_dir=None):
             except ValueError:
                 errors.append("invalid-plan-document-path")
             else:
+                if editorial and plan_path.is_file():
+                    errors.extend(validate_readable_plan(plan_path))
                 if not plan_path.is_file():
                     errors.append("missing-plan-document-file")
                 elif is_v82 and project.get("status") in {
